@@ -1,0 +1,4951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>EZ Handpan — D Kurd 10 (440Hz)</title>
+  <style>
+    :root {
+      --bg-deep: #0e0d0c;
+      --bg-radial: #191614;
+      --surface-glass: rgba(24, 20, 17, 0.86);
+      --surface-card: rgba(30, 25, 21, 0.94);
+      --border-gold: rgba(216, 179, 117, 0.26);
+      --border-gold-strong: rgba(216, 179, 117, 0.56);
+      --gold-accent: #d8b375;
+      --gold-bright: #f2d8a8;
+      --text-primary: #f4efe6;
+      --text-secondary: #b9ab99;
+      --text-muted: #7f7263;
+      --unified-fx: #ffe4ad;
+      --hand-r: #ffcb6b;
+      --hand-l: #78d2ff;
+      --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, "Songti SC", "STSong", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, var(--bg-radial) 0%, var(--bg-deep) 76%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==================== FULL-SCREEN 4-STAGE PRELOAD GATE ==================== */
+    #preload-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 38%, #211c17 0%, #0c0b0a 78%);
+      transition: opacity 0.42s ease, visibility 0.42s ease;
+    }
+
+    #preload-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preload-card {
+      width: min(92vw, 396px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 26px 26px 28px;
+      border-radius: 26px;
+      background: rgba(24, 20, 17, 0.88);
+      border: 1px solid rgba(216, 179, 117, 0.28);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgba(255, 236, 205, 0.08);
+    }
+
+    /* Initial Language Switcher Pill */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      margin-bottom: 16px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(216, 179, 117, 0.34);
+      gap: 3px;
+    }
+
+    .lang-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .lang-pill.is-active {
+      background: linear-gradient(135deg, #dec08a 0%, #a57745 100%);
+      color: #16100a;
+      box-shadow: 0 3px 12px rgba(216, 179, 117, 0.32);
+    }
+
+    .preload-ring-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      margin-bottom: 16px;
+    }
+
+    .preload-ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .preload-ring-bg {
+      fill: none;
+      stroke: rgba(216, 179, 117, 0.14);
+      stroke-width: 4;
+    }
+
+    .preload-ring-fg {
+      fill: none;
+      stroke: url(#preload-grad);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377;
+      transition: stroke-dashoffset 0.16s linear;
+    }
+
+    .preload-percent {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preload-percent-num {
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preload-percent-sub {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .preload-brand {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+    }
+
+    .preload-spec {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0 0 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .preload-bar-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .preload-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a97c4a 0%, #f2d8a8 100%);
+      transition: width 0.15s linear;
+    }
+
+    .preload-status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-height: 18px;
+      margin-bottom: 20px;
+    }
+
+    .preload-enter-btn {
+      width: 100%;
+      padding: 12px 20px;
+      border: 1px solid rgba(242, 216, 168, 0.45);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #dec08a 0%, #a57745 100%);
+      color: #16100a;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      opacity: 0.38;
+      pointer-events: none;
+      transition: transform 0.16s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .preload-enter-btn.is-ready {
+      opacity: 1;
+      pointer-events: auto;
+      box-shadow: 0 10px 28px rgba(216, 179, 117, 0.34);
+    }
+
+    .preload-enter-btn.is-ready:active {
+      transform: scale(0.98);
+    }
+
+    .preload-retry-btn {
+      display: none;
+      margin-top: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 130, 110, 0.45);
+      background: rgba(255, 100, 80, 0.14);
+      color: #ffbeb4;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* ==================== APP SHELL ==================== */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      overflow: hidden;
+    }
+
+    .app-header {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 4px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .sync-badge {
+      font-size: 10.5px;
+      color: var(--gold-bright);
+      background: rgba(216, 179, 117, 0.11);
+      border: 1px solid rgba(216, 179, 117, 0.25);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sync-badge.is-offline {
+      color: var(--text-secondary);
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .header-btn {
+      appearance: none;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(216, 179, 117, 0.16);
+      border-color: var(--border-gold-strong);
+    }
+
+    /* ==================== MAIN HANDPAN STAGE ==================== */
+    .stage-main {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 12px 4px;
+    }
+
+    /* Dedicated Single-Slot Fluorescent Judgment Stage Above Handpan */
+    .judgment-stage {
+      position: relative;
+      height: 36px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+      z-index: 25;
+    }
+
+    @keyframes judgmentPop {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.76);
+      }
+      18% {
+        opacity: 1;
+        transform: translateY(0px) scale(1.08);
+      }
+      38% {
+        opacity: 1;
+        transform: translateY(-1px) scale(1.0);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-9px) scale(0.96);
+      }
+    }
+
+    .judgment-text {
+      font-family: var(--font-serif);
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0;
+      will-change: transform, opacity;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .judgment-text.is-pure {
+      color: #fff5cc;
+      text-shadow:
+        0 0 8px rgba(255, 224, 120, 0.95),
+        0 0 18px rgba(255, 194, 72, 0.85),
+        0 0 34px rgba(255, 168, 38, 0.65);
+    }
+
+    .judgment-text.is-flow {
+      color: #d6fff6;
+      text-shadow:
+        0 0 8px rgba(110, 245, 220, 0.95),
+        0 0 18px rgba(64, 224, 208, 0.82),
+        0 0 32px rgba(42, 190, 180, 0.58);
+    }
+
+    .judgment-text.is-popping {
+      animation: judgmentPop 0.65s cubic-bezier(0.18, 0.89, 0.32, 1.12) forwards;
+    }
+
+    .handpan-container {
+      position: relative;
+      width: min(85vw, 45dvh, 470px);
+      height: min(85vw, 45dvh, 470px);
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+      filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.88));
+      transition: transform 0.07s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .handpan-container.shell-pulse {
+      transform: scale(1.006);
+    }
+
+    #handpan-bg-img,
+    #handpan-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #handpan-bg-img {
+      border-radius: 50%;
+      pointer-events: none;
+      object-fit: contain;
+    }
+
+    #handpan-svg {
+      touch-action: none;
+    }
+
+    .note-hit-group {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .note-hit-circle {
+      fill: rgba(255, 240, 215, 0.001);
+      stroke: rgba(255, 232, 198, 0.08);
+      stroke-width: 1.5;
+      transition: stroke 0.12s ease;
+    }
+
+    .note-hit-group:hover .note-hit-circle {
+      stroke: rgba(242, 206, 158, 0.34);
+    }
+
+    .note-bloom {
+      fill: url(#strike-bloom-grad);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease-out;
+    }
+
+    .note-hit-group.is-struck .note-bloom {
+      opacity: 1;
+      transition: opacity 0.03s linear;
+    }
+
+    .note-label-text {
+      fill: rgba(252, 238, 216, 0.90);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .note-hit-group.is-struck .note-label-text {
+      fill: #ffffff;
+    }
+
+    /* 15% Ownership Anchor Fill Inside Pad */
+    .guide-anchor {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease-out;
+    }
+
+    .guide-anchor.is-active {
+      opacity: 0.15;
+    }
+
+    .guide-anchor.is-waiting {
+      opacity: 0.22;
+    }
+
+    /* Inhale Shrinking Ring (Constant Thin 2.0px Stroke) */
+    .guide-ring {
+      fill: none;
+      pointer-events: none;
+      stroke-linecap: round;
+      filter: url(#guide-ring-glow);
+    }
+
+    .guide-ring.is-fading-out {
+      transition: opacity 0.18s ease-out;
+      opacity: 0 !important;
+    }
+
+    /* Exhale Water-Ripple Feedback (Strictly Clipped Inside Pad) */
+    @keyframes circularRipple {
+      0% { transform: scale(0.24); opacity: 0.92; stroke-width: 3.2px; }
+      75% { opacity: 0.42; }
+      100% { transform: scale(0.96); opacity: 0; stroke-width: 1px; }
+    }
+
+    @keyframes exhaleWaterRipple {
+      0% { transform: scale(0.22); opacity: 0.94; stroke-width: 3.0px; }
+      70% { opacity: 0.48; }
+      100% { transform: scale(0.97); opacity: 0; stroke-width: 1px; }
+    }
+
+    @keyframes exhaleWaterRippleSoft {
+      0% { transform: scale(0.15); opacity: 0.65; stroke-width: 2px; }
+      100% { transform: scale(0.86); opacity: 0; stroke-width: 0.8px; }
+    }
+
+    .ripple-ring {
+      fill: none;
+      stroke: var(--unified-fx);
+      pointer-events: none;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: circularRipple 0.95s cubic-bezier(0.16, 0.84, 0.32, 1) forwards;
+    }
+
+    .ripple-ring.hand-r { stroke: var(--hand-r); }
+    .ripple-ring.hand-l { stroke: var(--hand-l); }
+    .ripple-ring.is-exhale { animation: exhaleWaterRipple 1.45s cubic-bezier(0.16, 0.84, 0.32, 1) forwards; }
+    .ripple-ring.is-exhale-soft { animation: exhaleWaterRippleSoft 1.35s cubic-bezier(0.16, 0.84, 0.32, 1) 0.12s forwards; }
+
+    .sample-indicator {
+      position: absolute;
+      right: 14px;
+      bottom: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(20, 16, 13, 0.84);
+      border: 1px solid rgba(216, 179, 117, 0.28);
+      color: var(--gold-bright);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .sample-indicator.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==================== FOOTER PRACTICE DOCK ==================== */
+    .app-footer {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 12px 8px;
+      flex-shrink: 0;
+    }
+
+    .score-player-bar {
+      width: min(100%, 840px);
+      margin: 0 auto;
+      padding: 8px 11px 7px;
+      border-radius: 16px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* Prominent Dual Teaching System Switcher */
+    .system-switcher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .system-switcher {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 2.5px;
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(216, 179, 117, 0.24);
+      gap: 3px;
+    }
+
+    .system-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .system-pill.is-active {
+      background: linear-gradient(135deg, rgba(216, 179, 117, 0.34), rgba(162, 118, 68, 0.44));
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .score-player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .score-select-wrap {
+      flex: 1 1 175px;
+      min-width: 145px;
+    }
+
+    .score-select {
+      width: 100%;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(216, 179, 117, 0.28);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 5.5px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .score-select option {
+      background: #191614;
+      color: var(--text-primary);
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(216, 179, 117, 0.22);
+      gap: 2px;
+    }
+
+    .mode-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .mode-pill.is-active {
+      background: linear-gradient(135deg, rgba(216, 179, 117, 0.32), rgba(159, 111, 65, 0.42));
+      color: var(--gold-bright);
+    }
+
+    .score-player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .score-transport {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .score-mini-btn {
+      appearance: none;
+      border: 1px solid rgba(216, 179, 117, 0.28);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .score-mini-btn:hover {
+      background: rgba(216, 179, 117, 0.16);
+      border-color: var(--border-gold-strong);
+    }
+
+    .score-mini-btn.is-active {
+      background: rgba(216, 179, 117, 0.24);
+      border-color: var(--border-gold-strong);
+      color: var(--gold-bright);
+    }
+
+    .hand-color-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3.5px 9px 3.5px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(216, 179, 117, 0.28);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hand-color-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 24px;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 1px;
+      left: 1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .hand-color-toggle input:checked + .toggle-track {
+      background: linear-gradient(90deg, rgba(255, 203, 107, 0.65), rgba(120, 210, 255, 0.65));
+      border-color: rgba(255, 230, 180, 0.55);
+    }
+
+    .hand-color-toggle input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(10px);
+      background: #ffffff;
+    }
+
+    .hand-color-toggle.is-checked {
+      color: var(--gold-bright);
+      border-color: rgba(242, 216, 168, 0.45);
+      background: rgba(216, 179, 117, 0.14);
+    }
+
+    .practice-status-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      background: rgba(216, 179, 117, 0.12);
+      border: 1px solid rgba(216, 179, 117, 0.28);
+      color: var(--gold-bright);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .practice-status-pill.is-visible { display: inline-flex; }
+
+    .practice-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+    }
+
+    @keyframes statusDotPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .practice-status-pill.is-waiting {
+      border-color: rgba(255, 224, 160, 0.65);
+      background: rgba(255, 212, 130, 0.18);
+    }
+
+    .practice-status-pill.is-waiting .practice-status-dot {
+      background: #ffe4ad;
+      animation: statusDotPulse 1.1s ease-in-out infinite;
+    }
+
+    /* Mini Dual-Row Tab Strip */
+    .mini-tab-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 1px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(216, 179, 117, 0.32) transparent;
+    }
+
+    .mini-measure {
+      flex: 0 0 auto;
+      min-width: 110px;
+      padding: 3.5px 5.5px 4.5px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+
+    .mini-measure.is-in-loop {
+      border-color: rgba(242, 216, 168, 0.48);
+      background: rgba(216, 179, 117, 0.09);
+    }
+
+    .mini-measure.is-current {
+      border-color: var(--gold-bright);
+      background: rgba(216, 179, 117, 0.16);
+    }
+
+    .mini-measure-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .mini-measure-sec {
+      color: var(--gold-bright);
+      font-weight: 500;
+    }
+
+    .mini-measure-grid {
+      display: flex;
+      gap: 2px;
+    }
+
+    .mini-slot {
+      flex: 1 1 0;
+      min-width: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      padding: 1px 0;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.18;
+      background: rgba(0, 0, 0, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mini-slot:first-child { border-left: none; }
+
+    .mini-slot.is-playhead {
+      background: rgba(242, 216, 168, 0.28);
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 185, 0.55);
+    }
+
+    .mini-slot .note-r { color: var(--hand-r); min-height: 12px; }
+    .mini-slot .note-l { color: var(--hand-l); min-height: 12px; }
+
+    /* Bottom Utility Bar */
+    .utility-bar {
+      width: min(100%, 840px);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .util-btn {
+      appearance: none;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4.5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .util-btn.is-playing {
+      background: rgba(216, 179, 117, 0.28);
+      border-color: var(--border-gold-strong);
+      color: var(--gold-bright);
+    }
+
+    .reverb-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .reverb-slider {
+      width: 78px;
+      accent-color: #d8b375;
+      cursor: pointer;
+    }
+
+    .hand-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .hand-legend-colors {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .hand-legend-colors.is-unified { opacity: 0.35; }
+
+    .legend-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+
+    /* ==================== SCORE STUDIO MODAL (NO LOGIN) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(6, 5, 4, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .studio-modal {
+      width: min(96vw, 840px);
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      background: #171412;
+      border: 1px solid rgba(216, 179, 117, 0.32);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    .studio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .studio-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gold-bright);
+      margin: 0;
+    }
+
+    .studio-close {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 18px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .studio-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 8px 12px 10px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .studio-tab.is-active {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold-accent);
+    }
+
+    .studio-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 16px 18px 22px;
+    }
+
+    .studio-panel { display: none; }
+    .studio-panel.is-active { display: block; }
+
+    .upload-dropzone {
+      border: 1.5px dashed rgba(216, 179, 117, 0.42);
+      border-radius: 16px;
+      padding: 32px 18px;
+      text-align: center;
+      background: rgba(216, 179, 117, 0.05);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .upload-dropzone:hover,
+    .upload-dropzone.is-dragover {
+      background: rgba(216, 179, 117, 0.13);
+      border-color: var(--gold-bright);
+    }
+
+    .upload-dropzone h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .upload-dropzone p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .parse-log {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .parse-log.is-visible { display: block; }
+
+    .editor-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .field-input {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(216, 179, 117, 0.25);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 6px 9px;
+      outline: none;
+    }
+
+    .field-input option {
+      background: #171412;
+      color: var(--text-primary);
+    }
+
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .editor-measures {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 9px;
+    }
+
+    .ed-measure-card {
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ed-measure-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--gold-bright);
+    }
+
+    .ed-sec-input {
+      width: 78px;
+      font-size: 11px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text-primary);
+    }
+
+    .ed-slot-row {
+      display: grid;
+      gap: 3px;
+      margin-bottom: 3px;
+    }
+
+    .ed-cell {
+      width: 100%;
+      text-align: center;
+      padding: 3px 0;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.3);
+      outline: none;
+    }
+
+    .ed-cell.is-r { color: var(--hand-r); }
+    .ed-cell.is-l { color: var(--hand-l); }
+
+    .lib-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-bright);
+      margin: 12px 0 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .lib-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lib-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(216, 179, 117, 0.2);
+    }
+
+    .lib-item-info h5 {
+      margin: 0 0 3px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lib-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(216, 179, 117, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid rgba(216, 179, 117, 0.3);
+    }
+
+    .lib-tag.is-local {
+      background: rgba(120, 210, 255, 0.16);
+      color: #9be0ff;
+      border-color: rgba(120, 210, 255, 0.36);
+    }
+
+    .lib-item-info p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .lib-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: max(54px, calc(env(safe-area-inset-top) + 46px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 950;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(24, 20, 17, 0.95);
+      border: 1px solid rgba(242, 216, 168, 0.38);
+      color: var(--gold-bright);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==================== RHYTHM END-OF-SONG SUMMARY MODAL ==================== */
+    .summary-modal {
+      width: min(92vw, 420px);
+      border-radius: 24px;
+      background: rgba(23, 19, 16, 0.95);
+      border: 1px solid rgba(216, 179, 117, 0.36);
+      box-shadow: 0 28px 76px rgba(0, 0, 0, 0.86), inset 0 1px 0 rgba(255, 238, 210, 0.09);
+      padding: 26px 24px 24px;
+      text-align: center;
+    }
+
+    .summary-kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-accent);
+      margin-bottom: 6px;
+    }
+
+    .summary-song-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+    }
+
+    .summary-speed-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      color: var(--gold-bright);
+      background: rgba(216, 179, 117, 0.14);
+      border: 1px solid rgba(216, 179, 117, 0.28);
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .summary-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .summary-stat-card {
+      padding: 13px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .summary-stat-card.is-pure {
+      border-color: rgba(255, 214, 112, 0.35);
+      background: rgba(255, 206, 92, 0.07);
+    }
+
+    .summary-stat-card.is-flow {
+      border-color: rgba(110, 240, 218, 0.32);
+      background: rgba(80, 224, 204, 0.06);
+    }
+
+    .summary-stat-val {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .summary-stat-card.is-pure .summary-stat-val { color: #ffe799; }
+    .summary-stat-card.is-flow .summary-stat-val { color: #9cf5e6; }
+
+    .summary-stat-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .summary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .summary-btn {
+      appearance: none;
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .summary-btn:active { transform: scale(0.97); }
+
+    .summary-btn.is-primary {
+      border: 1px solid rgba(242, 216, 168, 0.45);
+      background: linear-gradient(135deg, #dec08a 0%, #a57745 100%);
+      color: #16100a;
+    }
+
+    .summary-btn.is-secondary {
+      border: 1px solid rgba(216, 179, 117, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 560px) {
+      .app-header { padding: 8px 12px 2px; }
+      .brand-title { font-size: 16px; }
+      .judgment-stage { height: 30px; }
+      .judgment-text { font-size: 22px; }
+      .handpan-container {
+        width: min(86vw, 41dvh, 395px);
+        height: min(86vw, 41dvh, 395px);
+      }
+      .hand-legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== FULL-SCREEN 4-STAGE PRELOAD GATE ==================== -->
+  <div id="preload-overlay" role="dialog" aria-modal="true" aria-label="音频与歌库预加载">
+    <div class="preload-card">
+      <div class="lang-switcher" role="group" aria-label="Language Selector">
+        <button type="button" class="lang-pill" data-lang="en">English</button>
+        <button type="button" class="lang-pill is-active" data-lang="zh">中文</button>
+      </div>
+
+      <div class="preload-ring-wrap">
+        <svg class="preload-ring-svg" viewBox="0 0 132 132">
+          <defs>
+            <linearGradient id="preload-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f2d8a8" />
+              <stop offset="100%" stop-color="#b2824b" />
+            </linearGradient>
+          </defs>
+          <circle class="preload-ring-bg" cx="66" cy="66" r="60" />
+          <circle id="preload-ring-fg" class="preload-ring-fg" cx="66" cy="66" r="60" />
+        </svg>
+        <div class="preload-percent">
+          <span id="preload-percent-num" class="preload-percent-num">0%</span>
+          <span class="preload-percent-sub">PRELOAD</span>
+        </div>
+      </div>
+
+      <h1 class="preload-brand">EZ HANDPAN</h1>
+      <p id="preload-spec" class="preload-spec">D Kurd 10 · 440Hz · 30 组本地离线声学采样</p>
+
+      <div class="preload-bar-track">
+        <div id="preload-bar-fill" class="preload-bar-fill"></div>
+      </div>
+      <div id="preload-status" class="preload-status">正在同步云端歌库...</div>
+
+      <button id="btn-enter-app" type="button" class="preload-enter-btn" disabled>资源加载中...</button>
+      <button id="btn-retry-preload" type="button" class="preload-retry-btn">重新加载</button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-block">
+        <h1 class="brand-title">EZ Handpan</h1>
+        <span class="brand-sub">D Kurd 10 · 440Hz</span>
+      </div>
+      <div class="header-actions">
+        <span id="sync-badge" class="sync-badge">内置歌库</span>
+        <button id="btn-header-lang" type="button" class="header-btn" title="Switch Language / 切换语言">EN / 中</button>
+        <button id="btn-open-studio" type="button" class="header-btn">歌谱工具</button>
+      </div>
+    </header>
+
+    <main class="stage-main">
+      <div class="judgment-stage" aria-live="polite" aria-atomic="true">
+        <span id="judgment-text" class="judgment-text"></span>
+      </div>
+      <div id="handpan-container" class="handpan-container">
+        <img id="handpan-bg-img" alt="EZ Handpan D Kurd 10 铜色盘面" />
+        <svg id="handpan-svg" viewBox="0 0 1200 1200" aria-label="EZ Handpan D Kurd 10 交互盘面">
+          <defs id="handpan-svg-defs">
+            <radialGradient id="strike-bloom-grad" cx="48%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#fff8e8" stop-opacity="0.72" />
+              <stop offset="62%" stop-color="#ffe4ad" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#ffe4ad" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="strike-bloom-grad-r" cx="48%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#fff4d6" stop-opacity="0.74" />
+              <stop offset="62%" stop-color="#ffcb6b" stop-opacity="0.36" />
+              <stop offset="100%" stop-color="#ffcb6b" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="strike-bloom-grad-l" cx="48%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#e3f6ff" stop-opacity="0.74" />
+              <stop offset="62%" stop-color="#78d2ff" stop-opacity="0.36" />
+              <stop offset="100%" stop-color="#78d2ff" stop-opacity="0" />
+            </radialGradient>
+            <filter id="guide-ring-glow" x="-35%" y="-35%" width="170%" height="170%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="guide-anchor-layer" pointer-events="none"></g>
+          <g id="hit-layer"></g>
+          <g id="guide-ring-layer" pointer-events="none"></g>
+          <g id="ripple-layer" pointer-events="none"></g>
+        </svg>
+      </div>
+      <div id="sample-indicator" class="sample-indicator" aria-live="polite"></div>
+    </main>
+
+    <footer class="app-footer">
+      <div class="score-player-bar">
+        <!-- Dual Teaching System Switcher -->
+        <div class="system-switcher-row">
+          <div class="system-switcher" role="tablist" aria-label="教学体系选择">
+            <button type="button" class="system-pill is-active" data-system="traditional" role="tab" aria-selected="true">传统手碟教学</button>
+            <button type="button" class="system-pill" data-system="intuitive" role="tab" aria-selected="false">本能情绪教学</button>
+          </div>
+        </div>
+
+        <div class="score-player-top">
+          <div class="score-select-wrap">
+            <select id="score-select" class="score-select" aria-label="选择当前体系下的曲谱"></select>
+          </div>
+          <div class="mode-switcher" role="tablist" aria-label="演奏与跟练模式">
+            <button type="button" class="mode-pill is-active" data-mode="listen" role="tab" aria-selected="true">示范</button>
+            <button type="button" class="mode-pill" data-mode="wait" role="tab" aria-selected="false">等待跟练</button>
+            <button type="button" class="mode-pill" data-mode="rhythm" role="tab" aria-selected="false">节奏跟练</button>
+          </div>
+        </div>
+
+        <div class="score-player-controls">
+          <div class="score-transport">
+            <button id="btn-score-play" type="button" class="score-mini-btn is-active">▶ 播放示范</button>
+            <button id="btn-score-stop" type="button" class="score-mini-btn">■ 重置</button>
+            <button id="btn-score-speed" type="button" class="score-mini-btn" title="切换速度档位：0.5× / 0.75× / 1.0×">
+              <span id="score-speed-text">1.0× · 85</span>
+            </button>
+            <button id="btn-score-loop" type="button" class="score-mini-btn" title="单句循环当前乐句（点击下方小节可切换乐句）">单句循环</button>
+            <button id="btn-score-metro" type="button" class="score-mini-btn" style="display:none" title="开启温和木质节拍引导">节拍</button>
+            <label id="hand-color-toggle-label" class="hand-color-toggle" title="默认关闭统一配色；勾选后区分左右手颜色">
+              <input id="toggle-hand-color" type="checkbox" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              <span id="label-hand-color">区分双手颜色</span>
+            </label>
+          </div>
+          <div id="practice-status-pill" class="practice-status-pill" aria-live="polite">
+            <span class="practice-status-dot"></span>
+            <span id="practice-status-text">准备跟练</span>
+          </div>
+        </div>
+
+        <div id="mini-tab-strip" class="mini-tab-strip" aria-label="实时同步双行曲谱"></div>
+      </div>
+
+      <div class="utility-bar">
+        <button id="btn-scale" type="button" class="util-btn"><span id="text-scale">试听音阶</span></button>
+        <button id="btn-arp" type="button" class="util-btn"><span id="text-arp">连奏琶音</span></button>
+        <label class="reverb-control">
+          <span id="label-reverb">空间回响</span>
+          <input id="reverb-slider" class="reverb-slider" type="range" min="0" max="100" value="42" />
+          <span id="reverb-val">42%</span>
+        </label>
+        <div class="hand-legend">
+          <span id="hand-legend-colors" class="hand-legend-colors is-unified">
+            <span><i class="legend-dot" style="background:var(--hand-r)"></i><span id="legend-rh">右手</span></span>
+            <span><i class="legend-dot" style="background:var(--hand-l)"></i><span id="legend-lh">左手</span></span>
+          </span>
+          <span id="legend-keys">键盘：D / 1-9</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== SCORE STUDIO MODAL (NO LOGIN) ==================== -->
+  <div id="studio-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="歌谱工具">
+    <div class="studio-modal">
+      <div class="studio-header">
+        <h3 id="studio-title" class="studio-title">歌谱工具 · PDF 识谱与 GitHub JSON 导出</h3>
+        <button id="btn-close-studio" type="button" class="studio-close" aria-label="关闭">&times;</button>
+      </div>
+      <div class="studio-tabs">
+        <button id="tab-btn-upload" type="button" class="studio-tab is-active" data-tab="upload">PDF 识谱上传</button>
+        <button id="tab-btn-editor" type="button" class="studio-tab" data-tab="editor">校对与导出 JSON</button>
+        <button id="tab-btn-library" type="button" class="studio-tab" data-tab="library">歌库管理</button>
+      </div>
+      <div class="studio-body">
+        <!-- Tab 1: PDF Upload -->
+        <section id="tab-upload" class="studio-panel is-active">
+          <div id="pdf-dropzone" class="upload-dropzone">
+            <h4 id="pdf-drop-title">点击或拖入 D Kurd 10 双行手碟 PDF 歌谱</h4>
+            <p id="pdf-drop-desc">仅在上传 PDF 时按需加载解析组件，不影响正常离线启动。<br />识别完成后自动跳转「校对与导出 JSON」，可本机试练或下载标准 JSON 传至 GitHub。</p>
+            <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" style="display:none" />
+          </div>
+          <div id="parse-log" class="parse-log"></div>
+        </section>
+
+        <!-- Tab 2: Review & Export JSON -->
+        <section id="tab-editor" class="studio-panel">
+          <div class="editor-meta-grid">
+            <div class="field-group">
+              <label id="lbl-ed-title" for="ed-title">曲目名称</label>
+              <input id="ed-title" class="field-input" type="text" placeholder="如：Interstellar" />
+            </div>
+            <div class="field-group">
+              <label id="lbl-ed-author" for="ed-author">编配 / 副标题</label>
+              <input id="ed-author" class="field-input" type="text" placeholder="如：Emily Zhu" />
+            </div>
+            <div class="field-group">
+              <label id="lbl-ed-system" for="ed-system">所属教学体系</label>
+              <select id="ed-system" class="field-input">
+                <option id="opt-ed-trad" value="traditional">传统手碟教学</option>
+                <option id="opt-ed-intuit" value="intuitive">本能情绪教学</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label id="lbl-ed-order" for="ed-order">排序号前缀 (如 010)</label>
+              <input id="ed-order" class="field-input" type="number" min="1" max="999" value="30" />
+            </div>
+            <div class="field-group">
+              <label id="lbl-ed-bpm" for="ed-bpm">速度 (BPM)</label>
+              <input id="ed-bpm" class="field-input" type="number" min="35" max="180" value="85" />
+            </div>
+            <div class="field-group">
+              <label id="lbl-ed-slots" for="ed-slots">每小节格数</label>
+              <input id="ed-slots" class="field-input" type="number" min="4" max="16" value="6" />
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button id="btn-ed-add-measure" type="button" class="score-mini-btn">+ 添加小节</button>
+            <button id="btn-ed-preview" type="button" class="score-mini-btn">▶ 快速试听</button>
+            <button id="btn-ed-save-local" type="button" class="score-mini-btn is-active">保存到本机试练</button>
+            <button id="btn-ed-download-json" type="button" class="score-mini-btn is-active">下载标准 JSON（传 GitHub）</button>
+          </div>
+          <div id="editor-measures" class="editor-measures"></div>
+        </section>
+
+        <!-- Tab 3: Library Management -->
+        <section id="tab-library" class="studio-panel">
+          <div class="editor-actions">
+            <button id="btn-lib-sync-cloud" type="button" class="score-mini-btn is-active">立即同步云端歌库</button>
+            <button id="btn-lib-import-json" type="button" class="score-mini-btn">导入单个 JSON 试练</button>
+            <input id="json-file-input" type="file" accept="application/json,.json" style="display:none" />
+          </div>
+          <div id="lib-title-cloud" class="lib-section-title">云端 / 内置官方歌库</div>
+          <div id="lib-cloud-list" class="lib-list"></div>
+          <div id="lib-title-local" class="lib-section-title">本机自定义试练歌谱（仅保存在当前设备）</div>
+          <div id="lib-local-list" class="lib-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RHYTHM END-OF-SONG SUMMARY MODAL ==================== -->
+  <div id="summary-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Rhythm Practice Summary">
+    <div class="summary-modal">
+      <div id="summary-kicker" class="summary-kicker">RHYTHM PRACTICE COMPLETE</div>
+      <h3 id="summary-song-title" class="summary-song-title">Interstellar</h3>
+      <div id="summary-speed-badge" class="summary-speed-badge">1.0× · 85 BPM</div>
+      <div class="summary-stats-grid">
+        <div class="summary-stat-card is-pure">
+          <span id="summary-val-pure" class="summary-stat-val">0</span>
+          <span id="summary-lbl-pure" class="summary-stat-label">共鸣 (Pure)</span>
+        </div>
+        <div class="summary-stat-card is-flow">
+          <span id="summary-val-flow" class="summary-stat-val">0</span>
+          <span id="summary-lbl-flow" class="summary-stat-label">合拍 (Flow)</span>
+        </div>
+        <div class="summary-stat-card">
+          <span id="summary-val-combo" class="summary-stat-val">0</span>
+          <span id="summary-lbl-combo" class="summary-stat-label">最大连击</span>
+        </div>
+        <div class="summary-stat-card">
+          <span id="summary-val-miss" class="summary-stat-val">0</span>
+          <span id="summary-lbl-miss" class="summary-stat-label">漏拍 (Miss)</span>
+        </div>
+      </div>
+      <div class="summary-actions">
+        <button id="btn-summary-replay" type="button" class="summary-btn is-primary">再练一次</button>
+        <button id="btn-summary-close" type="button" class="summary-btn is-secondary">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    /**
+     * ============================================================================
+     * 0. BILINGUAL i18n SYSTEM (English / 中文)
+     * ============================================================================
+     */
+    const LANG_STORAGE_KEY = 'ez_handpan_lang_v1';
+    let currentLang = (() => {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved === 'en' || saved === 'zh') return saved;
+      } catch (_) {}
+      return 'zh';
+    })();
+
+    const I18N = {
+      zh: {
+        preloadSpec: 'D Kurd 10 · 440Hz · 30 组本地离线声学采样',
+        preloadLoading: '资源加载中...',
+        preloadEnter: '进入演奏',
+        preloadRetry: '重新加载',
+        preloadStage1: '阶段 1/4：正在同步云端歌谱包...',
+        preloadStage2: '阶段 2/4：正在绘制高清古铜手碟盘面...',
+        preloadStage3: '阶段 3/4：正在生成 3.8s 立体声大厅混响脉冲...',
+        preloadStage4: (done, total, name, v) => `阶段 4/4：离线预渲染声学采样 ${done}/${total}（${name} #${v}）`,
+        preloadReady: (sr) => `全部 30 组采样（${sr}Hz）与歌库已就绪`,
+        preloadErr: (msg) => `初始化失败：${msg}`,
+        audioUnlockErr: (msg) => `音频解锁失败：${msg}`,
+        welcomeToast: 'D Kurd 10 已就绪 · 选择教学体系开始演奏',
+        syncCloud: '云端已同步',
+        syncCache: '离线缓存',
+        syncBuiltin: '内置歌库',
+        btnStudio: '歌谱工具',
+        sysTraditional: '传统手碟教学',
+        sysIntuitive: '本能情绪教学',
+        modeListen: '示范',
+        modeWait: '等待跟练',
+        modeRhythm: '节奏跟练',
+        playDemo: '▶ 播放示范',
+        playWait: '▶ 等待跟练',
+        playRhythm: '▶ 节奏跟练',
+        pause: '❚❚ 暂停',
+        stopReset: '■ 重置',
+        loopOff: '单句循环',
+        loopOn: (a, b) => `循环 M${a}-${b}`,
+        metro: '节拍',
+        metroOnToast: '已开启温和木质节拍引导',
+        metroOffToast: '已关闭节拍引导',
+        handColor: '区分双手颜色',
+        handColorOnToast: '已开启双手颜色区分（右金 / 左蓝）',
+        handColorOffToast: '已关闭双手颜色区分（统一暖金配色）',
+        scaleDemo: '试听音阶',
+        scaleStop: '停止试听',
+        arpDemo: '连奏琶音',
+        arpStop: '停止琶音',
+        reverb: '空间回响',
+        rh: '右手',
+        lh: '左手',
+        keysHint: '键盘：D / 1-9',
+        sampleTag: (name, v, hand) => `${name} · 采样 #${v}${hand === 'R' ? ' · 右手' : hand === 'L' ? ' · 左手' : ''}`,
+        noScoresInSys: '当前体系暂无曲谱',
+        localTag: '[本地] ',
+        localBadge: '本地',
+        barsUnit: '小节',
+        switchSysToast: (sysName) => `已切换至「${sysName}」`,
+        demoDoneToast: (title) => `《${title}》示范演奏完毕`,
+        waitDoneToast: (title) => `《${title}》跟练完成`,
+        waitStatusWaiting: (notes) => `等待点击 ${notes}`,
+        waitStatusActive: (lead) => `等待模式 · 提前 ${lead}s`,
+        waitStatusIdle: '等待模式 · 零挫败记指法',
+        rhythmStatusStats: (hits, total, lead) => `命中 ${hits}/${total} · 提前 ${lead}s`,
+        rhythmStatusIdle: (lead) => `节奏跟练 · 提前 ${lead}s`,
+        judgePure: '共鸣',
+        judgeFlow: '合拍',
+        summaryKicker: '节奏跟练结算',
+        summaryPure: '共鸣 (Pure)',
+        summaryFlow: '合拍 (Flow)',
+        summaryMaxCombo: '最大连击',
+        summaryMiss: '漏拍 (Miss)',
+        summaryReplay: '再练一次',
+        summaryClose: '关闭',
+        studioTitle: '歌谱工具 · PDF 识谱与 GitHub JSON 导出',
+        tabUpload: 'PDF 识谱上传',
+        tabEditor: '校对与导出 JSON',
+        tabLibrary: '歌库管理',
+        pdfDropTitle: '点击或拖入 D Kurd 10 双行手碟 PDF 歌谱',
+        pdfDropDesc: '仅在上传 PDF 时按需加载解析组件，不影响正常离线启动。<br />识别完成后自动跳转「校对与导出 JSON」，可本机试练或下载标准 JSON 传至 GitHub。',
+        edTitle: '曲目名称',
+        edAuthor: '编配 / 副标题',
+        edSystem: '所属教学体系',
+        edOrder: '排序号前缀 (如 010)',
+        edBpm: '速度 (BPM)',
+        edSlots: '每小节格数',
+        edAddMeasure: '+ 添加小节',
+        edPreview: '▶ 快速试听',
+        edSaveLocal: '保存到本机试练',
+        edDownloadJson: '下载标准 JSON（传 GitHub）',
+        edBarLabel: (n) => `第 ${n} 小节`,
+        edSectionPlaceholder: '乐句标记',
+        edRightShort: '右',
+        edLeftShort: '左',
+        libSyncCloud: '立即同步云端歌库',
+        libImportJson: '导入单个 JSON 试练',
+        libTitleCloud: '云端 / 内置官方歌库',
+        libTitleLocal: '本机自定义试练歌谱（仅保存在当前设备）',
+        libEmptyLocal: '暂无本机试练曲谱。上传 PDF 或导入 JSON 后将保存在此处，不影响云端歌库。',
+        libLoad: '载入',
+        libCopyEdit: '复制校对',
+        libEdit: '编辑',
+        libDelete: '删除',
+        toastLoaded: (t) => `已载入《${t}》`,
+        toastLoadedLocal: (t) => `已载入本地谱《${t}》`,
+        toastDeletedLocal: (t) => `已删除本地谱《${t}》`,
+        toastSavedLocal: (t) => `已保存到本机试练：《${t}》`,
+        toastDownloadedJson: (fn, folder) => `已下载 ${fn}，请拖入 GitHub 的 ${folder}`,
+        toastSyncing: '正在同步云端歌库...',
+        toastSyncOk: (c) => `云端歌库同步成功，共 ${c} 首`,
+        toastSyncCache: '未连接云端，已使用本地缓存歌库',
+        toastSyncBuiltin: '未检测到 ./scores/bundle.json，已使用内置歌库',
+        toastImportOk: (c) => `成功导入 ${c} 首 JSON 到本机试练`,
+        toastImportEmpty: 'JSON 中未找到有效曲谱',
+        toastImportInvalid: 'JSON 文件格式无效',
+        toastPdfOk: 'PDF 识别完成，请校对后保存到本机或下载 JSON',
+        toastPdfFail: 'PDF 识别失败，请查看日志',
+        toastPreviewing: (t) => `正在试听《${t}》`,
+      },
+      en: {
+        preloadSpec: 'D Kurd 10 · 440Hz · 30 Offline Acoustic Samples',
+        preloadLoading: 'Loading Resources...',
+        preloadEnter: 'Enter & Play',
+        preloadRetry: 'Retry',
+        preloadStage1: 'Stage 1/4: Syncing cloud score bundle...',
+        preloadStage2: 'Stage 2/4: Rendering copper handpan artwork...',
+        preloadStage3: 'Stage 3/4: Generating 3.8s stereo Hall Reverb IR...',
+        preloadStage4: (done, total, name, v) => `Stage 4/4: Rendering sample ${done}/${total} (${name} #${v})`,
+        preloadReady: (sr) => `All 30 samples (${sr}Hz) & scores ready`,
+        preloadErr: (msg) => `Init failed: ${msg}`,
+        audioUnlockErr: (msg) => `Audio unlock failed: ${msg}`,
+        welcomeToast: 'D Kurd 10 Ready · Choose a teaching system to play',
+        syncCloud: 'Cloud Synced',
+        syncCache: 'Offline Cache',
+        syncBuiltin: 'Built-in Library',
+        btnStudio: 'Score Tool',
+        sysTraditional: 'Traditional',
+        sysIntuitive: 'Intuitive Emotion',
+        modeListen: 'Demo',
+        modeWait: 'Wait Mode',
+        modeRhythm: 'Rhythm',
+        playDemo: '▶ Play Demo',
+        playWait: '▶ Wait Mode',
+        playRhythm: '▶ Rhythm',
+        pause: '❚❚ Pause',
+        stopReset: '■ Reset',
+        loopOff: 'Phrase Loop',
+        loopOn: (a, b) => `Loop M${a}-${b}`,
+        metro: 'Metronome',
+        metroOnToast: 'Gentle wooden metronome enabled',
+        metroOffToast: 'Metronome disabled',
+        handColor: 'Hand Colors',
+        handColorOnToast: 'Hand colors ON (Right Gold / Left Blue)',
+        handColorOffToast: 'Hand colors OFF (Unified warm gold)',
+        scaleDemo: 'Play Scale',
+        scaleStop: 'Stop Scale',
+        arpDemo: 'Arpeggio',
+        arpStop: 'Stop Arp',
+        reverb: 'Reverb',
+        rh: 'Right',
+        lh: 'Left',
+        keysHint: 'Keys: D / 1-9',
+        sampleTag: (name, v, hand) => `${name} · Take #${v}${hand === 'R' ? ' · RH' : hand === 'L' ? ' · LH' : ''}`,
+        noScoresInSys: 'No scores in this system',
+        localTag: '[Local] ',
+        localBadge: 'Local',
+        barsUnit: 'bars',
+        switchSysToast: (sysName) => `Switched to "${sysName}"`,
+        demoDoneToast: (title) => `"${title}" demo complete`,
+        waitDoneToast: (title) => `"${title}" practice complete`,
+        waitStatusWaiting: (notes) => `Tap ${notes}`,
+        waitStatusActive: (lead) => `Wait Mode · Lead ${lead}s`,
+        waitStatusIdle: 'Wait Mode · Zero-stress fingering',
+        rhythmStatusStats: (hits, total, lead) => `Hit ${hits}/${total} · Lead ${lead}s`,
+        rhythmStatusIdle: (lead) => `Rhythm · Lead ${lead}s`,
+        judgePure: 'Pure',
+        judgeFlow: 'Flow',
+        summaryKicker: 'RHYTHM PRACTICE COMPLETE',
+        summaryPure: 'Pure',
+        summaryFlow: 'Flow',
+        summaryMaxCombo: 'Max Combo',
+        summaryMiss: 'Miss',
+        summaryReplay: 'Replay',
+        summaryClose: 'Close',
+        studioTitle: 'Score Tool · PDF Parser & GitHub JSON Export',
+        tabUpload: 'Upload PDF',
+        tabEditor: 'Edit & Export JSON',
+        tabLibrary: 'Score Library',
+        pdfDropTitle: 'Click or Drop a D Kurd 10 Dual-Row Handpan PDF',
+        pdfDropDesc: 'pdf.js is lazy-loaded only when you upload a PDF, keeping startup 100% offline-ready.<br />Review in the editor, save locally, or download standard JSON for GitHub.',
+        edTitle: 'Song Title',
+        edAuthor: 'Arranger / Subtitle',
+        edSystem: 'Teaching System',
+        edOrder: 'Sort Order (e.g. 010)',
+        edBpm: 'Tempo (BPM)',
+        edSlots: 'Steps per Bar',
+        edAddMeasure: '+ Add Bar',
+        edPreview: '▶ Quick Preview',
+        edSaveLocal: 'Save to Device',
+        edDownloadJson: 'Download JSON (GitHub)',
+        edBarLabel: (n) => `Bar ${n}`,
+        edSectionPlaceholder: 'Section',
+        edRightShort: 'R',
+        edLeftShort: 'L',
+        libSyncCloud: 'Sync Cloud Scores',
+        libImportJson: 'Import JSON to Device',
+        libTitleCloud: 'Cloud / Built-in Official Library',
+        libTitleLocal: 'Local Device Scores (Stored only on this device)',
+        libEmptyLocal: 'No local scores yet. Upload a PDF or import JSON to practice privately.',
+        libLoad: 'Load',
+        libCopyEdit: 'Duplicate',
+        libEdit: 'Edit',
+        libDelete: 'Delete',
+        toastLoaded: (t) => `Loaded "${t}"`,
+        toastLoadedLocal: (t) => `Loaded local score "${t}"`,
+        toastDeletedLocal: (t) => `Deleted local score "${t}"`,
+        toastSavedLocal: (t) => `Saved to device: "${t}"`,
+        toastDownloadedJson: (fn, folder) => `Downloaded ${fn} — upload to GitHub ${folder}`,
+        toastSyncing: 'Syncing cloud score bundle...',
+        toastSyncOk: (c) => `Cloud library synced (${c} scores)`,
+        toastSyncCache: 'Offline — using cached cloud library',
+        toastSyncBuiltin: 'No ./scores/bundle.json found — using built-in library',
+        toastImportOk: (c) => `Imported ${c} JSON score(s) locally`,
+        toastImportEmpty: 'No valid scores found in JSON',
+        toastImportInvalid: 'Invalid JSON file format',
+        toastPdfOk: 'PDF parsed — review and save or export JSON',
+        toastPdfFail: 'PDF parsing failed — check log',
+        toastPreviewing: (t) => `Previewing "${t}"`,
+      },
+    };
+
+    function t(key, ...args) {
+      const dict = I18N[currentLang] || I18N.zh;
+      const val = dict[key];
+      if (typeof val === 'function') return val(...args);
+      return val !== undefined ? val : key;
+    }
+
+    function getSystemLabel(sys) {
+      return sys === 'intuitive' ? t('sysIntuitive') : t('sysTraditional');
+    }
+
+    function getScoreDisplayTitle(score) {
+      if (!score) return '';
+      if (currentLang === 'en' && score.titleEn) return score.titleEn;
+      if (currentLang === 'zh' && score.titleZh) return score.titleZh;
+      return score.title || '';
+    }
+
+    /**
+     * ============================================================================
+     * 1. FIXED D KURD 10 (440Hz) GEOMETRY & ACOUSTIC CONFIGURATION
+     * ============================================================================
+     */
+    const CANVAS_SIZE = 1200;
+    const CENTER_XY = 600;
+    const RING_ORBIT_R = 372;
+
+    function polarPos(deg, radius = RING_ORBIT_R) {
+      const rad = (deg * Math.PI) / 180;
+      return {
+        x: Math.round(CENTER_XY + Math.cos(rad) * radius),
+        y: Math.round(CENTER_XY + Math.sin(rad) * radius),
+      };
+    }
+
+    const NOTES_CONFIG = [
+      { id: 'D', label: 'D', name: 'D3',  freq: 146.832, x: 600, y: 600, r: 152, pan:  0.00, decay: 7.4, isDing: true,  sympathetic: ['1', '4', '8'] },
+      { id: '1', label: '1', name: 'A3',  freq: 220.000, ...polarPos(70),   r: 105, pan:  0.24, decay: 6.4, isDing: false, sympathetic: ['D', '8'] },
+      { id: '2', label: '2', name: 'Bb3', freq: 233.082, ...polarPos(110),  r: 103, pan: -0.24, decay: 6.2, isDing: false, sympathetic: ['6'] },
+      { id: '3', label: '3', name: 'C4',  freq: 261.626, ...polarPos(30),   r: 101, pan:  0.54, decay: 5.8, isDing: false, sympathetic: ['7', '9'] },
+      { id: '4', label: '4', name: 'D4',  freq: 293.665, ...polarPos(150),  r: 100, pan: -0.54, decay: 5.6, isDing: false, sympathetic: ['D', '8'] },
+      { id: '5', label: '5', name: 'E4',  freq: 329.628, ...polarPos(-10),  r: 96,  pan:  0.64, decay: 5.2, isDing: false, sympathetic: ['1'] },
+      { id: '6', label: '6', name: 'F4',  freq: 349.228, ...polarPos(-170), r: 95,  pan: -0.64, decay: 5.0, isDing: false, sympathetic: ['2', '9'] },
+      { id: '7', label: '7', name: 'G4',  freq: 391.995, ...polarPos(-50),  r: 92,  pan:  0.42, decay: 4.6, isDing: false, sympathetic: ['3'] },
+      { id: '8', label: '8', name: 'A4',  freq: 440.000, ...polarPos(-130), r: 90,  pan: -0.42, decay: 4.4, isDing: false, sympathetic: ['1', 'D'] },
+      { id: '9', label: '9', name: 'C5',  freq: 523.251, ...polarPos(-90),  r: 86,  pan:  0.00, decay: 4.0, isDing: false, sympathetic: ['3'] },
+    ];
+
+    const VALID_NOTE_IDS = new Set(NOTES_CONFIG.map((n) => n.id));
+    const VARIATION_PROFILES = [
+      { name: '温暖中心', detuneCents: -1.4, octaveGain: 0.34, fifthGain: 0.14, airGain: 0.030, attackMs: 4.5, clickGain: 0.08, decayScale: 1.05 },
+      { name: '自然均衡', detuneCents:  0.0, octaveGain: 0.42, fifthGain: 0.18, airGain: 0.042, attackMs: 3.4, clickGain: 0.10, decayScale: 1.00 },
+      { name: '清亮微偏', detuneCents:  1.6, octaveGain: 0.50, fifthGain: 0.23, airGain: 0.056, attackMs: 2.6, clickGain: 0.12, decayScale: 0.96 },
+    ];
+
+    /**
+     * ============================================================================
+     * 2. PROCEDURAL COPPER-BRONZE HANDPAN ARTWORK (CANVAS -> DATAURL)
+     * ============================================================================
+     */
+    function generateHandpanDataUrl() {
+      const canvas = document.createElement('canvas');
+      canvas.width = CANVAS_SIZE;
+      canvas.height = CANVAS_SIZE;
+      const ctx = canvas.getContext('2d');
+      const W = CANVAS_SIZE;
+      const cx = CENTER_XY;
+      const cy = CENTER_XY;
+
+      ctx.clearRect(0, 0, W, W);
+
+      // Outer dark protective rubber rim
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 586, 0, Math.PI * 2);
+      const rimGrad = ctx.createRadialGradient(cx - 120, cy - 140, 460, cx, cy, 588);
+      rimGrad.addColorStop(0, '#44413e');
+      rimGrad.addColorStop(0.84, '#24211f');
+      rimGrad.addColorStop(0.95, '#3b3733');
+      rimGrad.addColorStop(1, '#12100f');
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Main rose-copper / champagne-bronze hammered shell dome
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 558, 0, Math.PI * 2);
+      ctx.clip();
+
+      const domeGrad = ctx.createRadialGradient(cx - 130, cy - 155, 40, cx + 25, cy + 40, 610);
+      domeGrad.addColorStop(0.00, '#f3d8b8');
+      domeGrad.addColorStop(0.20, '#d8aa80');
+      domeGrad.addColorStop(0.46, '#a9744d');
+      domeGrad.addColorStop(0.74, '#6e452d');
+      domeGrad.addColorStop(0.92, '#3d2418');
+      domeGrad.addColorStop(1.00, '#21120c');
+      ctx.fillStyle = domeGrad;
+      ctx.fillRect(0, 0, W, W);
+
+      const sheenGrad = ctx.createRadialGradient(cx - 180, cy - 190, 10, cx - 150, cy - 150, 390);
+      sheenGrad.addColorStop(0, 'rgba(255, 240, 218, 0.34)');
+      sheenGrad.addColorStop(0.45, 'rgba(232, 178, 134, 0.12)');
+      sheenGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = sheenGrad;
+      ctx.fillRect(0, 0, W, W);
+
+      // Concentric brushed metallic grain
+      ctx.strokeStyle = 'rgba(255, 224, 188, 0.032)';
+      ctx.lineWidth = 1.1;
+      for (let r = 64; r < 556; r += 9) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Organic hand-hammered micro-dimples
+      let seed = 1337;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < 420; i++) {
+        const ang = rand() * Math.PI * 2;
+        const rad = Math.sqrt(rand()) * 542;
+        const px = cx + Math.cos(ang) * rad;
+        const py = cy + Math.sin(ang) * rad;
+        const sr = 6 + rand() * 14;
+        const g = ctx.createRadialGradient(px, py, 0, px, py, sr);
+        g.addColorStop(0, rand() > 0.5 ? 'rgba(255,235,205,0.032)' : 'rgba(28,14,8,0.042)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 10 strictly circular recessed tone fields & dimples
+      NOTES_CONFIG.forEach((n) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + 6, 0, Math.PI * 2);
+        const outerBevel = ctx.createLinearGradient(n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r);
+        outerBevel.addColorStop(0, 'rgba(26, 13, 8, 0.52)');
+        outerBevel.addColorStop(0.5, 'rgba(92, 56, 36, 0.20)');
+        outerBevel.addColorStop(1, 'rgba(255, 226, 188, 0.32)');
+        ctx.fillStyle = outerBevel;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        const fieldGrad = ctx.createRadialGradient(
+          n.x - n.r * 0.28, n.y - n.r * 0.28, n.r * 0.08,
+          n.x, n.y, n.r * 1.05
+        );
+        if (n.isDing) {
+          fieldGrad.addColorStop(0.00, '#eed1af');
+          fieldGrad.addColorStop(0.45, '#be8b62');
+          fieldGrad.addColorStop(0.84, '#7d5034');
+          fieldGrad.addColorStop(1.00, '#4f2f1e');
+        } else {
+          fieldGrad.addColorStop(0.00, '#e3be96');
+          fieldGrad.addColorStop(0.50, '#ab7852');
+          fieldGrad.addColorStop(0.86, '#71472e');
+          fieldGrad.addColorStop(1.00, '#472a1a');
+        }
+        ctx.fillStyle = fieldGrad;
+        ctx.fill();
+
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = 'rgba(255, 224, 186, 0.24)';
+        ctx.stroke();
+
+        const dimpleR = n.isDing ? n.r * 0.44 : n.r * 0.36;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, dimpleR, 0, Math.PI * 2);
+        const dimpleGrad = ctx.createRadialGradient(
+          n.x - dimpleR * 0.35, n.y - dimpleR * 0.35, dimpleR * 0.06,
+          n.x + dimpleR * 0.15, n.y + dimpleR * 0.15, dimpleR * 1.1
+        );
+        if (n.isDing) {
+          dimpleGrad.addColorStop(0.0, '#fff2dc');
+          dimpleGrad.addColorStop(0.35, '#d5a376');
+          dimpleGrad.addColorStop(0.75, '#7e4e31');
+          dimpleGrad.addColorStop(1.0, '#3e2114');
+        } else {
+          dimpleGrad.addColorStop(0.0, '#5a3622');
+          dimpleGrad.addColorStop(0.55, '#9d6b47');
+          dimpleGrad.addColorStop(1.0, '#e7c59d');
+        }
+        ctx.fillStyle = dimpleGrad;
+        ctx.fill();
+
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = n.isDing ? 'rgba(54, 28, 16, 0.48)' : 'rgba(255, 226, 188, 0.28)';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      const innerShadow = ctx.createRadialGradient(cx, cy, 488, cx, cy, 560);
+      innerShadow.addColorStop(0, 'rgba(0,0,0,0)');
+      innerShadow.addColorStop(0.75, 'rgba(18, 9, 5, 0.34)');
+      innerShadow.addColorStop(1, 'rgba(8, 4, 2, 0.78)');
+      ctx.fillStyle = innerShadow;
+      ctx.fillRect(0, 0, W, W);
+
+      ctx.restore();
+      return canvas.toDataURL('image/png');
+    }
+
+    /**
+     * ============================================================================
+     * 3. OFFLINE PRE-RENDERED "LIQUID SOUL" AUDIO ENGINE
+     * ============================================================================
+     */
+    class HandpanSampleBank {
+      constructor() {
+        this.notesMap = new Map(NOTES_CONFIG.map((n) => [n.id, n]));
+        this.buffers = new Map();
+        this.lastVariation = new Map();
+        this.activeVoices = new Map();
+        this.sampleRate = 48000;
+        this.reverbIR = null;
+
+        this.ctx = null;
+        this.isGraphInitialized = false;
+        this.dryBus = null;
+        this.wetSend = null;
+        this.convolver = null;
+        this.echoSend = null;
+        this.masterGain = null;
+        this.reverbMix = 0.42;
+      }
+
+      async detectSampleRate() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const probe = new AC();
+          this.sampleRate = probe.sampleRate || 48000;
+          await probe.close().catch(() => {});
+        } catch (_) {
+          this.sampleRate = 44100;
+        }
+        return this.sampleRate;
+      }
+
+      buildHallReverbIR(sampleRate = this.sampleRate) {
+        const durationSec = 3.8;
+        const length = Math.floor(sampleRate * durationSec);
+        const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const tempCtx = new OfflineAC(2, 1, sampleRate);
+        const irBuffer = tempCtx.createBuffer(2, length, sampleRate);
+
+        const earlyTaps = [
+          { ms: 26, gain: 0.34 },
+          { ms: 43, gain: 0.26 },
+          { ms: 67, gain: 0.21 },
+          { ms: 94, gain: 0.16 },
+          { ms: 132, gain: 0.12 },
+        ];
+
+        for (let ch = 0; ch < 2; ch++) {
+          const data = irBuffer.getChannelData(ch);
+          let seed = ch === 0 ? 918273 : 472911;
+          const nextRand = () => {
+            seed = (seed * 16807) % 2147483647;
+            return ((seed - 1) / 2147483646) * 2 - 1;
+          };
+
+          earlyTaps.forEach((tap, idx) => {
+            const offset = Math.floor(((tap.ms + (ch === 1 ? idx * 3.1 : 0)) / 1000) * sampleRate);
+            if (offset < length) {
+              data[offset] += tap.gain * (idx % 2 === 0 ? 1 : -1);
+            }
+          });
+
+          let lpState = 0;
+          const preDelaySamples = Math.floor(0.028 * sampleRate);
+          for (let i = preDelaySamples; i < length; i++) {
+            const t = (i - preDelaySamples) / (length - preDelaySamples);
+            const env = Math.pow(1 - t, 2.55) * (1 - Math.exp(-t * 28));
+            const noise = nextRand();
+            const alpha = 0.28 - 0.20 * t;
+            lpState = lpState + alpha * (noise - lpState);
+            data[i] += lpState * env * 0.42;
+          }
+        }
+        this.reverbIR = irBuffer;
+        return irBuffer;
+      }
+
+      async renderSingleVariation(note, varIdx) {
+        const profile = VARIATION_PROFILES[varIdx];
+        const sr = this.sampleRate;
+        const duration = Math.min(8.2, note.decay * profile.decayScale + 0.45);
+        const frameCount = Math.floor(sr * duration);
+        const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const off = new OfflineAC(2, frameCount, sr);
+
+        const outGain = off.createGain();
+        outGain.gain.value = 0.78;
+
+        if (typeof off.createStereoPanner === 'function') {
+          const panNode = off.createStereoPanner();
+          panNode.pan.value = note.pan;
+          outGain.connect(panNode).connect(off.destination);
+        } else {
+          outGain.connect(off.destination);
+        }
+
+        const baseFreq = note.freq * Math.pow(2, profile.detuneCents / 1200);
+        const atk = profile.attackMs / 1000;
+        const decay = note.decay * profile.decayScale;
+
+        // 1) Slightly detuned fundamental pair (1x)
+        [-0.55, 0.55].forEach((cents, idx) => {
+          const osc = off.createOscillator();
+          const g = off.createGain();
+          osc.type = 'sine';
+          const f = baseFreq * Math.pow(2, cents / 1200);
+          osc.frequency.setValueAtTime(f * 1.0045, 0);
+          osc.frequency.exponentialRampToValueAtTime(f, 0.042);
+
+          g.gain.setValueAtTime(0.0001, 0);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.46 : 0.36, atk);
+          g.gain.exponentialRampToValueAtTime(0.0001, decay);
+
+          osc.connect(g).connect(outGain);
+          osc.start(0);
+          osc.stop(duration);
+        });
+
+        // 2) Clear Octave (2x)
+        {
+          const osc = off.createOscillator();
+          const g = off.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq * 2.0002, 0);
+          g.gain.setValueAtTime(0.0001, 0);
+          g.gain.linearRampToValueAtTime(profile.octaveGain * 0.42, atk * 1.6);
+          g.gain.exponentialRampToValueAtTime(0.0001, decay * 0.72);
+          osc.connect(g).connect(outGain);
+          osc.start(0);
+          osc.stop(duration);
+        }
+
+        // 3) Liquid Compound Fifth (3.001x)
+        {
+          const osc = off.createOscillator();
+          const g = off.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq * 3.001, 0);
+          g.gain.setValueAtTime(0.0001, 0);
+          g.gain.linearRampToValueAtTime(profile.fifthGain * 0.36, atk * 2.1);
+          g.gain.exponentialRampToValueAtTime(0.0001, decay * 0.46);
+          osc.connect(g).connect(outGain);
+          osc.start(0);
+          osc.stop(duration);
+        }
+
+        // 4) Subtle Air Partial (4.008x)
+        {
+          const osc = off.createOscillator();
+          const g = off.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq * 4.008, 0);
+          g.gain.setValueAtTime(0.0001, 0);
+          g.gain.linearRampToValueAtTime(profile.airGain, atk);
+          g.gain.exponentialRampToValueAtTime(0.0001, Math.min(1.6, decay * 0.24));
+          osc.connect(g).connect(outGain);
+          osc.start(0);
+          osc.stop(duration);
+        }
+
+        // 5) Helmholtz Cavity Warmth on Ding
+        if (note.isDing) {
+          const subOsc = off.createOscillator();
+          const subGain = off.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(baseFreq * 0.5, 0);
+          subGain.gain.setValueAtTime(0.0001, 0);
+          subGain.gain.linearRampToValueAtTime(0.16, 0.018);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, 2.4);
+          subOsc.connect(subGain).connect(outGain);
+          subOsc.start(0);
+          subOsc.stop(2.5);
+        }
+
+        // 6) Subtle Sympathetic Resonance
+        (note.sympathetic || []).forEach((symId) => {
+          const target = this.notesMap.get(symId);
+          if (!target) return;
+          const osc = off.createOscillator();
+          const g = off.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = target.freq;
+          g.gain.setValueAtTime(0.0001, 0);
+          g.gain.linearRampToValueAtTime(0.018, 0.12);
+          g.gain.exponentialRampToValueAtTime(0.0001, Math.min(decay * 0.65, 3.2));
+          osc.connect(g).connect(outGain);
+          osc.start(0);
+          osc.stop(duration);
+        });
+
+        // 7) Soft Fingertip Transient
+        {
+          const clickLen = Math.floor(sr * 0.028);
+          const noiseBuf = off.createBuffer(1, clickLen, sr);
+          const chData = noiseBuf.getChannelData(0);
+          let s = 31337 + varIdx * 997 + Math.round(note.freq);
+          for (let i = 0; i < clickLen; i++) {
+            s = (s * 16807) % 2147483647;
+            const env = Math.pow(1 - i / clickLen, 4.2);
+            chData[i] = (((s - 1) / 2147483646) * 2 - 1) * env;
+          }
+          const src = off.createBufferSource();
+          src.buffer = noiseBuf;
+          const bp = off.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = Math.min(2800, baseFreq * 3.8);
+          bp.Q.value = 1.6;
+          const g = off.createGain();
+          g.gain.value = profile.clickGain * 0.72;
+          src.connect(bp).connect(g).connect(outGain);
+          src.start(0);
+        }
+
+        return await off.startRendering();
+      }
+
+      async preRenderAllSamples(onProgress) {
+        this.buffers.clear();
+        let completed = 0;
+        const total = NOTES_CONFIG.length * VARIATION_PROFILES.length;
+
+        for (const note of NOTES_CONFIG) {
+          const variations = [];
+          for (let v = 0; v < VARIATION_PROFILES.length; v++) {
+            const buf = await this.renderSingleVariation(note, v);
+            variations.push(buf);
+            completed++;
+            if (onProgress) onProgress(completed, total, note, v);
+            if (completed % 2 === 0) await new Promise((r) => setTimeout(r, 4));
+          }
+          this.buffers.set(note.id, variations);
+        }
+      }
+
+      async loadExternalSamples(urlMap) {
+        if (!this.ctx) throw new Error('AudioContext not unlocked yet.');
+        for (const [noteId, urls] of Object.entries(urlMap)) {
+          if (!this.notesMap.has(noteId) || !Array.isArray(urls) || urls.length === 0) continue;
+          const decoded = [];
+          for (const url of urls) {
+            const res = await fetch(url);
+            const ab = await res.arrayBuffer();
+            const audioBuf = await this.ctx.decodeAudioData(ab);
+            decoded.push(audioBuf);
+          }
+          this.buffers.set(noteId, decoded);
+        }
+      }
+
+      async unlockLiveAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx) this.ctx = new AC();
+        if (this.ctx.state === 'suspended') await this.ctx.resume();
+        if (this.isGraphInitialized) return;
+
+        // Re-verify sample rate on unlock to guarantee zero ConvolverNode NotSupportedError
+        if (!this.reverbIR || this.reverbIR.sampleRate !== this.ctx.sampleRate) {
+          this.sampleRate = this.ctx.sampleRate;
+          this.buildHallReverbIR(this.ctx.sampleRate);
+        }
+
+        const compressor = this.ctx.createDynamicsCompressor();
+        compressor.threshold.value = -8;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 3.2;
+        compressor.attack.value = 0.004;
+        compressor.release.value = 0.22;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.96;
+        compressor.connect(this.masterGain).connect(this.ctx.destination);
+
+        this.dryBus = this.ctx.createGain();
+        this.dryBus.gain.value = 1.0;
+        this.dryBus.connect(compressor);
+
+        this.wetSend = this.ctx.createGain();
+        this.wetSend.gain.value = this.reverbMix * 0.72;
+
+        const wetHpf = this.ctx.createBiquadFilter();
+        wetHpf.type = 'highpass';
+        wetHpf.frequency.value = 175;
+
+        this.convolver = this.ctx.createConvolver();
+        this.convolver.buffer = this.reverbIR;
+
+        const wetLpf = this.ctx.createBiquadFilter();
+        wetLpf.type = 'lowpass';
+        wetLpf.frequency.value = 5200;
+
+        this.wetSend.connect(wetHpf).connect(this.convolver).connect(wetLpf).connect(compressor);
+
+        // Subtle Stereo Ping-Pong Echo
+        this.echoSend = this.ctx.createGain();
+        this.echoSend.gain.value = this.reverbMix * 0.22;
+
+        const delayL = this.ctx.createDelay(1.0);
+        const delayR = this.ctx.createDelay(1.0);
+        delayL.delayTime.value = 0.185;
+        delayR.delayTime.value = 0.275;
+
+        const echoLpf = this.ctx.createBiquadFilter();
+        echoLpf.type = 'lowpass';
+        echoLpf.frequency.value = 2400;
+
+        const fbGain = this.ctx.createGain();
+        fbGain.gain.value = 0.24;
+
+        const merger = this.ctx.createChannelMerger(2);
+        this.echoSend.connect(echoLpf);
+        echoLpf.connect(delayL);
+        delayL.connect(delayR);
+        delayR.connect(fbGain).connect(echoLpf);
+        delayL.connect(merger, 0, 0);
+        delayR.connect(merger, 0, 1);
+        merger.connect(compressor);
+
+        this.isGraphInitialized = true;
+      }
+
+      setReverbMix(mix01) {
+        this.reverbMix = Math.max(0, Math.min(1, mix01));
+        if (!this.ctx || !this.isGraphInitialized) return;
+        const t = this.ctx.currentTime;
+        this.wetSend.gain.setTargetAtTime(this.reverbMix * 0.72, t, 0.04);
+        this.echoSend.gain.setTargetAtTime(this.reverbMix * 0.22, t, 0.04);
+      }
+
+      _pickVariationIndex(noteId, count) {
+        if (count <= 1) return 0;
+        const prev = this.lastVariation.get(noteId);
+        let idx = Math.floor(Math.random() * count);
+        if (idx === prev) {
+          idx = (idx + 1 + Math.floor(Math.random() * (count - 1))) % count;
+        }
+        this.lastVariation.set(noteId, idx);
+        return idx;
+      }
+
+      _registerVoice(noteId, gainNode, endTime) {
+        if (!this.activeVoices.has(noteId)) this.activeVoices.set(noteId, []);
+        const list = this.activeVoices.get(noteId);
+        const now = this.ctx.currentTime;
+
+        while (list.length > 0 && list[0].endTime <= now) list.shift();
+        if (list.length >= 2) {
+          const oldest = list.shift();
+          try {
+            oldest.gainNode.gain.cancelScheduledValues(now);
+            oldest.gainNode.gain.setValueAtTime(Math.max(0.0001, oldest.gainNode.gain.value), now);
+            oldest.gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+          } catch (_) {}
+        }
+        list.push({ gainNode, endTime });
+      }
+
+      playNote(noteId, hitRatio = 0.25, velocity = 0.94, when = null) {
+        if (!this.ctx || !this.isGraphInitialized) return null;
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        const note = this.notesMap.get(noteId);
+        const list = this.buffers.get(noteId);
+        if (!note || !list || list.length === 0) return null;
+
+        const varIdx = this._pickVariationIndex(noteId, list.length);
+        const buffer = list[varIdx];
+        const startTime = when !== null ? Math.max(this.ctx.currentTime, when) : this.ctx.currentTime;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buffer;
+
+        const toneFilter = this.ctx.createBiquadFilter();
+        toneFilter.type = 'highshelf';
+        toneFilter.frequency.value = 1450;
+        toneFilter.gain.value = (hitRatio - 0.35) * 3.8;
+
+        const voiceGain = this.ctx.createGain();
+        voiceGain.gain.setValueAtTime(Math.max(0.18, Math.min(1.15, velocity)), startTime);
+
+        src.connect(toneFilter).connect(voiceGain);
+        voiceGain.connect(this.dryBus);
+        voiceGain.connect(this.wetSend);
+        voiceGain.connect(this.echoSend);
+
+        this._registerVoice(noteId, voiceGain, startTime + buffer.duration);
+        src.start(startTime);
+
+        return { note, variationIndex: varIdx, startTime };
+      }
+
+      playMetronomeTick(isDownbeat = false, when = null) {
+        if (!this.ctx || !this.isGraphInitialized) return;
+        const startTime = when !== null ? Math.max(this.ctx.currentTime, when) : this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isDownbeat ? 680 : 510, startTime);
+        osc.frequency.exponentialRampToValueAtTime(isDownbeat ? 340 : 270, startTime + 0.022);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(isDownbeat ? 0.075 : 0.042, startTime + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.032);
+
+        osc.connect(gain).connect(this.dryBus);
+        osc.start(startTime);
+        osc.stop(startTime + 0.038);
+      }
+    }
+
+    const sampleBank = new HandpanSampleBank();
+
+    /**
+     * ============================================================================
+     * 4. BUILT-IN STARTER SCORES, CLOUD BUNDLE SYNC & LOCAL SCORE ISOLATION
+     * ============================================================================
+     */
+    const CLOUD_BUNDLE_URL = './scores/bundle.json';
+    const CLOUD_CACHE_KEY = 'ez_handpan_cloud_cache_v2';
+    const LOCAL_SCORES_KEY = 'ez_handpan_local_scores_v2';
+
+    const SYSTEM_LABELS = {
+      traditional: '传统手碟教学',
+      intuitive: '本能情绪教学',
+    };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function makeMeasure(num, slotsCount, entries, section = '') {
+      const steps = Array.from({ length: slotsCount }, () => ({ R: [], L: [] }));
+      entries.forEach(([slot, rNote, lNote]) => {
+        if (slot < 0 || slot >= slotsCount) return;
+        if (rNote) steps[slot].R.push(String(rNote));
+        if (lNote) steps[slot].L.push(String(lNote));
+      });
+      return { num, section, steps };
+    }
+
+    function parseOrderAndTitle(rawTitle, rawFilename, fallbackOrder = 999) {
+      let order = fallbackOrder;
+      let cleanTitle = (rawTitle || '').trim();
+      const sourceStr = rawFilename || cleanTitle;
+      const prefixMatch = sourceStr.match(/^(\d+)[_\-\s]+(.+)$/);
+      if (prefixMatch) {
+        order = parseInt(prefixMatch[1], 10);
+        if (!cleanTitle || cleanTitle === rawFilename) {
+          cleanTitle = prefixMatch[2];
+        }
+      }
+      cleanTitle = cleanTitle.replace(/\.json$/i, '').replace(/^\d+[_\-\s]+/, '').trim();
+      return { order, cleanTitle: cleanTitle || '未命名曲谱' };
+    }
+
+    function normalizeScore(raw, source = 'builtin') {
+      const { order: parsedOrder, cleanTitle } = parseOrderAndTitle(
+        raw.title,
+        raw._filename,
+        typeof raw.order === 'number' ? raw.order : parseInt(raw.order, 10) || 999
+      );
+      const system = raw.system === 'intuitive' ? 'intuitive' : 'traditional';
+      const slotsPerMeasure = Math.max(4, Math.min(16, parseInt(raw.slotsPerMeasure, 10) || 6));
+      const beatsPerMeasure = Math.max(2, Math.min(12, parseInt(raw.beatsPerMeasure, 10) || (slotsPerMeasure === 6 ? 3 : 4)));
+      const bpm = Math.max(35, Math.min(180, parseInt(raw.bpm, 10) || 85));
+
+      const measures = Array.isArray(raw.measures)
+        ? raw.measures.map((m, idx) => ({
+            num: m.num || idx + 1,
+            section: m.section || '',
+            steps: Array.from({ length: slotsPerMeasure }, (_, sIdx) => {
+              const st = (m.steps && m.steps[sIdx]) || { R: [], L: [] };
+              return {
+                R: (st.R || []).map(String).filter((n) => VALID_NOTE_IDS.has(n)),
+                L: (st.L || []).map(String).filter((n) => VALID_NOTE_IDS.has(n)),
+              };
+            }),
+          }))
+        : [];
+
+      return {
+        id: raw.id || `${source}-${system}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title: cleanTitle,
+        titleZh: raw.titleZh || cleanTitle,
+        titleEn: raw.titleEn || cleanTitle,
+        editor: (raw.editor || raw.author || 'EZ Handpan').trim(),
+        system,
+        order: Number.isFinite(Number(raw.order)) ? parseInt(raw.order, 10) : parsedOrder,
+        scale: raw.scale || 'D Kurd 10',
+        bpm,
+        beatsPerMeasure,
+        slotsPerMeasure,
+        source, // 'cloud' | 'builtin' | 'local'
+        measures,
+      };
+    }
+
+    // Built-in 4 songs with bilingual titles (2 Traditional + 2 Intuitive Emotion)
+    const BUILT_IN_SCORES = [
+      normalizeScore({
+        id: 'builtin-trad-010-interstellar',
+        title: 'Interstellar',
+        titleZh: 'Interstellar',
+        titleEn: 'Interstellar',
+        editor: 'Emily Zhu',
+        system: 'traditional',
+        order: 10,
+        bpm: 85,
+        beatsPerMeasure: 3,
+        slotsPerMeasure: 6,
+        measures: [
+          // Bars 1–2 Intro
+          makeMeasure(1,  6, [[0,'8',null], [2,'8',null], [4,'8',null]], 'Intro'),
+          makeMeasure(2,  6, [[0,'8',null], [2,'8',null], [4,'8',null]]),
+          // Bars 3–4 Sec 1
+          makeMeasure(3,  6, [[0,'2','4'],  [2,'8',null]], '1'),
+          makeMeasure(4,  6, [[0,'2','4'],  [2,'8',null]]),
+          // Bars 5–6
+          makeMeasure(5,  6, [[0,'3','5'],  [2,null,'8']]),
+          makeMeasure(6,  6, [[0,'3','5'],  [2,null,'8']]),
+          // Bars 7–8
+          makeMeasure(7,  6, [[0,'6','4'],  [2,'8',null]]),
+          makeMeasure(8,  6, [[0,'6','4'],  [2,'8',null]]),
+          // Bars 9–10
+          makeMeasure(9,  6, [[0,'5','7'],  [2,null,'8']]),
+          makeMeasure(10, 6, [[0,'7',null], [2,null,'8'], [4,'5',null]]),
+          // Bars 11–12 Sec 2
+          makeMeasure(11, 6, [[0,'2','4'],  [2,'8',null], [4,null,'4']], '2'),
+          makeMeasure(12, 6, [[0,'2','4'],  [2,'8',null], [4,null,'4']]),
+          // Bars 13–14
+          makeMeasure(13, 6, [[0,'3','5'],  [2,null,'8'], [4,'5',null]]),
+          makeMeasure(14, 6, [[0,'3','5'],  [2,null,'8'], [4,'5',null]]),
+          // Bars 15–16
+          makeMeasure(15, 6, [[0,'6','4'],  [2,'8',null], [4,'6',null]]),
+          makeMeasure(16, 6, [[0,'6','4'],  [2,'8',null], [4,'6',null]]),
+          // Bars 17–18
+          makeMeasure(17, 6, [[0,'5','7'],  [2,null,'8'], [4,null,'7']]),
+          makeMeasure(18, 6, [[0,'5','7'],  [2,null,'8'], [4,'5',null]]),
+          // Bars 19–20 Sec 3
+          makeMeasure(19, 6, [[0,'2','4'],  [2,'8',null]], '3'),
+          makeMeasure(20, 6, [[0,'2','4'],  [2,'8',null], [4,'2','4']]),
+          // Bars 21–22
+          makeMeasure(21, 6, [[0,'3','5'],  [2,null,'8']]),
+          makeMeasure(22, 6, [[0,'3','5'],  [2,null,'8'], [4,'3','5']]),
+          // Bars 23–24
+          makeMeasure(23, 6, [[0,'6','4'],  [2,'8',null]]),
+          makeMeasure(24, 6, [[0,'6','4'],  [2,'8',null], [4,'6','4']]),
+          // Bars 25–26
+          makeMeasure(25, 6, [[0,'5','7'],  [2,null,'8']]),
+          makeMeasure(26, 6, [[0,'5','7'],  [2,null,'8'], [3,'5',null], [4,'3',null]]),
+          // Bars 27–28 Sec 5
+          makeMeasure(27, 6, [[0,'2','4'],  [2,'8',null], [4,'2','4']], '5'),
+          makeMeasure(28, 6, [[0,'2','4'],  [2,'8',null], [4,'2','4']]),
+          // Bars 29–30
+          makeMeasure(29, 6, [[0,'3','5'],  [2,null,'8'], [4,'3','5']]),
+          makeMeasure(30, 6, [[0,'3','5'],  [2,null,'8'], [4,'3','5']]),
+          // Bars 31–32
+          makeMeasure(31, 6, [[0,'6','4'],  [2,'8',null], [4,'6','4']]),
+          makeMeasure(32, 6, [[0,'6','4'],  [2,'8',null], [4,'6','4']]),
+          // Bars 33–34
+          makeMeasure(33, 6, [[0,'5','7'],  [2,null,'8'], [4,null,'7']]),
+          makeMeasure(34, 6, [[0,'5','7'],  [2,null,'8'], [4,'5',null]]),
+          // Bars 35–36 Outro
+          makeMeasure(35, 6, [[0,'2','4'],  [2,'8',null]], 'Outro'),
+          makeMeasure(36, 6, [[0,'2','4'],  [2,'8',null]]),
+          // Bars 37–38
+          makeMeasure(37, 6, [[0,'3','5'],  [2,null,'8']]),
+          makeMeasure(38, 6, [[0,'3','5'],  [2,null,'8']]),
+          // Bars 39–40
+          makeMeasure(39, 6, [[0,'6','4'],  [2,'8',null]]),
+          makeMeasure(40, 6, [[0,'6','4'],  [2,'8',null]]),
+          // Bars 41–42
+          makeMeasure(41, 6, [[0,'5','7'],  [2,null,'8']]),
+          makeMeasure(42, 6, [[0,'5','7'],  [2,null,'8']]),
+        ],
+      }, 'builtin'),
+
+      normalizeScore({
+        id: 'builtin-trad-020-breath-scale',
+        title: '呼吸音阶',
+        titleZh: '呼吸音阶',
+        titleEn: 'Breathing Scale',
+        editor: 'EZ Handpan Studio',
+        system: 'traditional',
+        order: 20,
+        bpm: 68,
+        beatsPerMeasure: 4,
+        slotsPerMeasure: 4,
+        measures: [
+          makeMeasure(1, 4, [[0,'D',null], [2,'1',null]], 'Up'),
+          makeMeasure(2, 4, [[0,null,'2'], [2,'3',null]]),
+          makeMeasure(3, 4, [[0,null,'4'], [2,'5',null]]),
+          makeMeasure(4, 4, [[0,null,'6'], [1,'7',null], [2,null,'8'], [3,'9',null]]),
+          makeMeasure(5, 4, [[0,'9',null], [1,null,'8'], [2,'7',null], [3,null,'6']], 'Down'),
+          makeMeasure(6, 4, [[0,'5',null], [2,null,'4']]),
+          makeMeasure(7, 4, [[0,'3',null], [2,null,'2']]),
+          makeMeasure(8, 4, [[0,'1',null], [2,'D',null]]),
+        ],
+      }, 'builtin'),
+
+      normalizeScore({
+        id: 'builtin-intuit-010-forest-breeze',
+        title: '森林微风律动',
+        titleZh: '森林微风律动',
+        titleEn: 'Forest Breeze Groove',
+        editor: 'EZ Handpan Studio',
+        system: 'intuitive',
+        order: 10,
+        bpm: 78,
+        beatsPerMeasure: 4,
+        slotsPerMeasure: 8,
+        measures: [
+          makeMeasure(1, 8, [[0,'D',null], [2,'1',null], [4,null,'4'], [6,'5',null]], 'A'),
+          makeMeasure(2, 8, [[0,null,'6'], [2,'5',null], [4,null,'4'], [6,'1',null]]),
+          makeMeasure(3, 8, [[0,null,'2'], [2,null,'4'], [4,null,'6'], [6,'7',null]]),
+          makeMeasure(4, 8, [[0,null,'8'], [2,null,'8'], [4,'7',null], [6,null,'6']]),
+          makeMeasure(5, 8, [[0,'3',null], [2,'5',null], [4,'7',null], [6,null,'8']], 'B'),
+          makeMeasure(6, 8, [[0,'9',null], [2,null,'8'], [4,'7',null], [6,'5',null]]),
+          makeMeasure(7, 8, [[0,null,'4'], [2,null,'4'], [4,'5',null], [6,null,'6']]),
+          makeMeasure(8, 8, [[0,'5',null], [2,null,'4'], [4,'D',null]]),
+        ],
+      }, 'builtin'),
+
+      normalizeScore({
+        id: 'builtin-intuit-020-still-water',
+        title: '静水四和弦',
+        titleZh: '静水四和弦',
+        titleEn: 'Still Water Chords',
+        editor: 'EZ Handpan Studio',
+        system: 'intuitive',
+        order: 20,
+        bpm: 72,
+        beatsPerMeasure: 3,
+        slotsPerMeasure: 6,
+        measures: [
+          makeMeasure(1, 6, [[0,'D','4'], [2,'5',null], [4,null,'6']], 'A'),
+          makeMeasure(2, 6, [[0,'1','6'], [2,null,'4'], [4,'5',null]]),
+          makeMeasure(3, 6, [[0,'2','6'], [2,'7',null], [4,null,'8']]),
+          makeMeasure(4, 6, [[0,'3','7'], [2,'5',null], [4,null,'4']]),
+          makeMeasure(5, 6, [[0,'D','8'], [2,null,'6'], [4,'5',null]], 'B'),
+          makeMeasure(6, 6, [[0,'2','6'], [2,null,'4'], [4,'7',null]]),
+          makeMeasure(7, 6, [[0,'3','7'], [2,'5',null], [4,null,'6']]),
+          makeMeasure(8, 6, [[0,'D','4'], [3,'D','8']]),
+        ],
+      }, 'builtin'),
+    ];
+
+    class ScoreLibrary {
+      constructor() {
+        this.officialScores = deepClone(BUILT_IN_SCORES);
+        this.localScores = [];
+        this.syncStatus = 'builtin'; // 'cloud' | 'cache' | 'builtin'
+        this._loadLocalScores();
+      }
+
+      _loadLocalScores() {
+        try {
+          const raw = localStorage.getItem(LOCAL_SCORES_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              this.localScores = arr.map((s) => normalizeScore(s, 'local'));
+            }
+          }
+        } catch (_) {
+          this.localScores = [];
+        }
+      }
+
+      _persistLocalScores() {
+        try {
+          localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(this.localScores));
+        } catch (_) {}
+      }
+
+      async syncCloudBundle(timeoutMs = 3500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(`${CLOUD_BUNDLE_URL}?t=${Date.now()}`, {
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.scores) ? data.scores : []);
+          if (list.length === 0) throw new Error('Empty bundle');
+
+          const normalized = list.map((item) => normalizeScore(item, 'cloud'));
+          this.officialScores = normalized;
+          this.syncStatus = 'cloud';
+          try {
+            localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify({ updatedAt: Date.now(), scores: normalized }));
+          } catch (_) {}
+          return { status: 'cloud', count: normalized.length };
+        } catch (_) {
+          clearTimeout(timer);
+          // Fallback 1: cached cloud bundle in localStorage
+          try {
+            const cachedRaw = localStorage.getItem(CLOUD_CACHE_KEY);
+            if (cachedRaw) {
+              const cached = JSON.parse(cachedRaw);
+              if (cached && Array.isArray(cached.scores) && cached.scores.length > 0) {
+                this.officialScores = cached.scores.map((s) => normalizeScore(s, 'cloud'));
+                this.syncStatus = 'cache';
+                return { status: 'cache', count: this.officialScores.length };
+              }
+            }
+          } catch (_) {}
+          // Fallback 2: built-in starter scores
+          this.officialScores = deepClone(BUILT_IN_SCORES);
+          this.syncStatus = 'builtin';
+          return { status: 'builtin', count: this.officialScores.length };
+        }
+      }
+
+      getScoresBySystem(system) {
+        const combined = [
+          ...this.officialScores.filter((s) => s.system === system),
+          ...this.localScores.filter((s) => s.system === system),
+        ];
+        return combined.sort((a, b) => {
+          const orderDiff = (Number(a.order) || 999) - (Number(b.order) || 999);
+          if (orderDiff !== 0) return orderDiff;
+          return a.title.localeCompare(b.title, 'zh-CN');
+        });
+      }
+
+      getAllOfficial() {
+        return [...this.officialScores].sort((a, b) => {
+          if (a.system !== b.system) return a.system === 'traditional' ? -1 : 1;
+          return (Number(a.order) || 999) - (Number(b.order) || 999);
+        });
+      }
+
+      getAllLocal() {
+        return [...this.localScores].sort((a, b) => {
+          if (a.system !== b.system) return a.system === 'traditional' ? -1 : 1;
+          return (Number(a.order) || 999) - (Number(b.order) || 999);
+        });
+      }
+
+      getById(id) {
+        return (
+          this.officialScores.find((s) => s.id === id) ||
+          this.localScores.find((s) => s.id === id) ||
+          null
+        );
+      }
+
+      upsertLocal(rawScore) {
+        const score = normalizeScore({ ...rawScore, source: 'local' }, 'local');
+        if (!score.id || !score.id.startsWith('local-')) {
+          score.id = 'local-' + Date.now();
+        }
+        const idx = this.localScores.findIndex((s) => s.id === score.id);
+        if (idx >= 0) {
+          this.localScores[idx] = score;
+        } else {
+          this.localScores.push(score);
+        }
+        this._persistLocalScores();
+        return score;
+      }
+
+      removeLocal(id) {
+        this.localScores = this.localScores.filter((s) => s.id !== id);
+        this._persistLocalScores();
+      }
+    }
+
+    const scoreLibrary = new ScoreLibrary();
+
+    /**
+     * ============================================================================
+     * 5. INTERACTIVE SVG PAN OVERLAY, CLIPPED RIPPLES & TOAST
+     * ============================================================================
+     */
+    const handpanContainer = document.getElementById('handpan-container');
+    const handpanBgImg = document.getElementById('handpan-bg-img');
+    const handpanSvg = document.getElementById('handpan-svg');
+    const handpanSvgDefs = document.getElementById('handpan-svg-defs');
+    const guideAnchorLayer = document.getElementById('guide-anchor-layer');
+    const hitLayer = document.getElementById('hit-layer');
+    const guideRingLayer = document.getElementById('guide-ring-layer');
+    const rippleLayer = document.getElementById('ripple-layer');
+    const sampleIndicator = document.getElementById('sample-indicator');
+    const toastEl = document.getElementById('toast');
+    const syncBadgeEl = document.getElementById('sync-badge');
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const UNIFIED_FX_COLOR = '#ffe4ad';
+    const UNIFIED_FX_COLOR_ALT = '#ee8b22';
+    const HAND_COLOR_R = '#ffcb6b';
+    const HAND_COLOR_R_ALT = '#e87a1a';
+    const HAND_COLOR_L = '#78d2ff';
+    const HAND_COLOR_L_ALT = '#2f8dff';
+    let isHandColorEnabled = false;
+
+    function getFxColor(handHint = null, altShade = false) {
+      if (!isHandColorEnabled || !handHint) {
+        return altShade ? UNIFIED_FX_COLOR_ALT : UNIFIED_FX_COLOR;
+      }
+      if (handHint === 'R') return altShade ? HAND_COLOR_R_ALT : HAND_COLOR_R;
+      return altShade ? HAND_COLOR_L_ALT : HAND_COLOR_L;
+    }
+
+    function getBloomFillUrl(handHint = null) {
+      if (!isHandColorEnabled || !handHint) return 'url(#strike-bloom-grad)';
+      return handHint === 'R' ? 'url(#strike-bloom-grad-r)' : 'url(#strike-bloom-grad-l)';
+    }
+
+    const noteGroupMap = new Map();
+    const noteBloomMap = new Map();
+    const noteAnchorMap = new Map();
+    const strikeTimers = new Map();
+    let shellPulseTimer = null;
+    let indicatorTimer = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2800);
+    }
+
+    function updateSyncBadge() {
+      const st = scoreLibrary.syncStatus;
+      if (st === 'cloud') {
+        syncBadgeEl.textContent = t('syncCloud');
+        syncBadgeEl.classList.remove('is-offline');
+      } else if (st === 'cache') {
+        syncBadgeEl.textContent = t('syncCache');
+        syncBadgeEl.classList.add('is-offline');
+      } else {
+        syncBadgeEl.textContent = t('syncBuiltin');
+        syncBadgeEl.classList.add('is-offline');
+      }
+    }
+
+    function buildInteractiveOverlay() {
+      guideAnchorLayer.innerHTML = '';
+      hitLayer.innerHTML = '';
+      noteGroupMap.clear();
+      noteBloomMap.clear();
+      noteAnchorMap.clear();
+
+      handpanSvgDefs.querySelectorAll('.note-clip-path').forEach((el) => el.remove());
+
+      NOTES_CONFIG.forEach((note) => {
+        // Strict per-pad circular clipPath so exhale ripples & glows NEVER spill outside
+        const clipPath = document.createElementNS(SVG_NS, 'clipPath');
+        clipPath.setAttribute('id', `clip-note-${note.id}`);
+        clipPath.setAttribute('class', 'note-clip-path');
+        const clipCircle = document.createElementNS(SVG_NS, 'circle');
+        clipCircle.setAttribute('cx', note.x);
+        clipCircle.setAttribute('cy', note.y);
+        clipCircle.setAttribute('r', (note.r - 0.5).toFixed(1));
+        clipPath.appendChild(clipCircle);
+        handpanSvgDefs.appendChild(clipPath);
+
+        // 15% ownership anchor tint
+        const anchorCircle = document.createElementNS(SVG_NS, 'circle');
+        anchorCircle.setAttribute('class', 'guide-anchor');
+        anchorCircle.setAttribute('cx', note.x);
+        anchorCircle.setAttribute('cy', note.y);
+        anchorCircle.setAttribute('r', (note.r * 0.99).toFixed(1));
+        anchorCircle.setAttribute('fill', UNIFIED_FX_COLOR);
+        guideAnchorLayer.appendChild(anchorCircle);
+        noteAnchorMap.set(note.id, anchorCircle);
+
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', 'note-hit-group');
+        g.setAttribute('data-note-id', note.id);
+
+        const bloom = document.createElementNS(SVG_NS, 'circle');
+        bloom.setAttribute('class', 'note-bloom');
+        bloom.setAttribute('cx', note.x);
+        bloom.setAttribute('cy', note.y);
+        bloom.setAttribute('r', (note.r * 0.99).toFixed(1));
+        g.appendChild(bloom);
+        noteBloomMap.set(note.id, bloom);
+
+        const hitCircle = document.createElementNS(SVG_NS, 'circle');
+        hitCircle.setAttribute('class', 'note-hit-circle');
+        hitCircle.setAttribute('cx', note.x);
+        hitCircle.setAttribute('cy', note.y);
+        hitCircle.setAttribute('r', note.r);
+        g.appendChild(hitCircle);
+
+        const label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('class', 'note-label-text');
+        label.setAttribute('x', note.x);
+        label.setAttribute('y', note.y);
+        label.setAttribute('font-size', note.isDing ? '58' : '42');
+        label.textContent = note.label;
+        g.appendChild(label);
+
+        g.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const rect = handpanSvg.getBoundingClientRect();
+          const svgX = ((e.clientX - rect.left) / rect.width) * CANVAS_SIZE;
+          const svgY = ((e.clientY - rect.top) / rect.height) * CANVAS_SIZE;
+          const dist = Math.hypot(svgX - note.x, svgY - note.y);
+          const hitRatio = Math.max(0, Math.min(1, dist / note.r));
+          strikeNote(note.id, hitRatio, 0.96, null, false);
+        });
+
+        hitLayer.appendChild(g);
+        noteGroupMap.set(note.id, g);
+      });
+    }
+
+    function spawnExhaleRipple(note, handHint = null) {
+      const effectiveHand = isHandColorEnabled ? handHint : null;
+      const handCls = effectiveHand === 'R' ? ' hand-r' : effectiveHand === 'L' ? ' hand-l' : '';
+
+      const clipGroup = document.createElementNS(SVG_NS, 'g');
+      clipGroup.setAttribute('clip-path', `url(#clip-note-${note.id})`);
+
+      const outerRipple = document.createElementNS(SVG_NS, 'circle');
+      outerRipple.setAttribute('class', `ripple-ring is-exhale${handCls}`);
+      outerRipple.setAttribute('cx', note.x);
+      outerRipple.setAttribute('cy', note.y);
+      outerRipple.setAttribute('r', note.r.toFixed(1));
+      outerRipple.setAttribute('vector-effect', 'non-scaling-stroke');
+      clipGroup.appendChild(outerRipple);
+
+      const innerRipple = document.createElementNS(SVG_NS, 'circle');
+      innerRipple.setAttribute('class', `ripple-ring is-exhale-soft${handCls}`);
+      innerRipple.setAttribute('cx', note.x);
+      innerRipple.setAttribute('cy', note.y);
+      innerRipple.setAttribute('r', note.r.toFixed(1));
+      innerRipple.setAttribute('vector-effect', 'non-scaling-stroke');
+      clipGroup.appendChild(innerRipple);
+
+      rippleLayer.appendChild(clipGroup);
+
+      const cleanup = () => {
+        if (clipGroup.parentNode) clipGroup.parentNode.removeChild(clipGroup);
+      };
+      outerRipple.addEventListener('animationend', cleanup, { once: true });
+      setTimeout(cleanup, 1650);
+    }
+
+    function triggerNoteVisual(noteId, variationIndex, handHint = null, useExhaleRipple = false) {
+      const note = sampleBank.notesMap.get(noteId);
+      if (!note) return;
+
+      const effectiveHand = isHandColorEnabled ? handHint : null;
+      const bloom = noteBloomMap.get(noteId);
+      if (bloom) bloom.style.fill = getBloomFillUrl(effectiveHand);
+
+      const g = noteGroupMap.get(noteId);
+      if (g) {
+        g.classList.add('is-struck');
+        if (strikeTimers.has(noteId)) clearTimeout(strikeTimers.get(noteId));
+        strikeTimers.set(noteId, setTimeout(() => g.classList.remove('is-struck'), 190));
+      }
+
+      handpanContainer.classList.add('shell-pulse');
+      if (shellPulseTimer) clearTimeout(shellPulseTimer);
+      shellPulseTimer = setTimeout(() => handpanContainer.classList.remove('shell-pulse'), 75);
+
+      if (useExhaleRipple) {
+        spawnExhaleRipple(note, effectiveHand);
+      } else {
+        const clipGroup = document.createElementNS(SVG_NS, 'g');
+        clipGroup.setAttribute('clip-path', `url(#clip-note-${note.id})`);
+
+        const ripple = document.createElementNS(SVG_NS, 'circle');
+        ripple.setAttribute(
+          'class',
+          effectiveHand === 'R' ? 'ripple-ring hand-r' : effectiveHand === 'L' ? 'ripple-ring hand-l' : 'ripple-ring'
+        );
+        ripple.setAttribute('cx', note.x);
+        ripple.setAttribute('cy', note.y);
+        ripple.setAttribute('r', note.r.toFixed(1));
+        ripple.setAttribute('vector-effect', 'non-scaling-stroke');
+        clipGroup.appendChild(ripple);
+        rippleLayer.appendChild(clipGroup);
+
+        const cleanup = () => {
+          if (clipGroup.parentNode) clipGroup.parentNode.removeChild(clipGroup);
+        };
+        ripple.addEventListener('animationend', cleanup, { once: true });
+        setTimeout(cleanup, 1100);
+      }
+
+      const handTag = handHint === 'R' ? ' · 右手' : handHint === 'L' ? ' · 左手' : '';
+      sampleIndicator.textContent = t('sampleTag', note.name, variationIndex + 1, handHint);
+      sampleIndicator.classList.add('is-visible');
+      if (indicatorTimer) clearTimeout(indicatorTimer);
+      indicatorTimer = setTimeout(() => sampleIndicator.classList.remove('is-visible'), 2200);
+    }
+
+    function strikeNote(noteId, hitRatio = 0.25, velocity = 0.96, handHint = null, isFromDemo = false) {
+      const result = sampleBank.playNote(noteId, hitRatio, velocity);
+      let resolvedHand = handHint;
+      let useExhale = false;
+
+      if (!isFromDemo && typeof scorePlayer !== 'undefined' && scorePlayer.isPracticeActive()) {
+        const match = scorePlayer.handleUserNoteInput(noteId);
+        if (match && match.matched) {
+          resolvedHand = match.hand;
+          useExhale = true;
+        }
+      }
+
+      if (result) {
+        triggerNoteVisual(noteId, result.variationIndex, resolvedHand, useExhale);
+      }
+    }
+
+    // Scale & Arpeggio Quick Demos
+    let activeDemoTimers = [];
+    const btnScale = document.getElementById('btn-scale');
+    const textScale = document.getElementById('text-scale');
+    const btnArp = document.getElementById('btn-arp');
+    const textArp = document.getElementById('text-arp');
+
+    function stopDemo() {
+      activeDemoTimers.forEach((tId) => clearTimeout(tId));
+      activeDemoTimers = [];
+      btnScale.classList.remove('is-playing');
+      btnArp.classList.remove('is-playing');
+      textScale.textContent = t('scaleDemo');
+      textArp.textContent = t('arpDemo');
+    }
+
+    function runDemoSequence(steps, stepMs, btnEl, textEl, activeLabel) {
+      const wasRunning = btnEl.classList.contains('is-playing');
+      stopDemo();
+      if (typeof scorePlayer !== 'undefined' && scorePlayer.isPlaying) scorePlayer.pause();
+      if (wasRunning) return;
+
+      btnEl.classList.add('is-playing');
+      textEl.textContent = activeLabel;
+
+      steps.forEach((step, idx) => {
+        const timer = setTimeout(() => {
+          const id = typeof step === 'string' ? step : step.id;
+          const vel = typeof step === 'string' ? 0.92 : step.vel;
+          strikeNote(id, 0.18 + Math.random() * 0.24, vel, null, true);
+        }, idx * stepMs);
+        activeDemoTimers.push(timer);
+      });
+
+      activeDemoTimers.push(setTimeout(() => stopDemo(), steps.length * stepMs + 280));
+    }
+
+    btnScale.addEventListener('click', () => {
+      const seq = ['D', '1', '2', '3', '4', '5', '6', '7', '8', '9', '8', '7', '6', '5', '4', '3', '2', '1', 'D'];
+      runDemoSequence(seq, 340, btnScale, textScale, t('scaleStop'));
+    });
+
+    btnArp.addEventListener('click', () => {
+      const seq = [
+        { id: 'D', vel: 0.98 }, { id: '4', vel: 0.86 }, { id: '6', vel: 0.88 }, { id: '8', vel: 0.90 },
+        { id: '2', vel: 0.94 }, { id: '6', vel: 0.86 }, { id: '8', vel: 0.88 }, { id: '9', vel: 0.92 },
+        { id: '3', vel: 0.94 }, { id: '5', vel: 0.86 }, { id: '7', vel: 0.88 }, { id: '9', vel: 0.90 },
+        { id: '1', vel: 0.94 }, { id: '5', vel: 0.86 }, { id: '8', vel: 0.88 }, { id: 'D', vel: 0.98 },
+      ];
+      runDemoSequence(seq, 290, btnArp, textArp, t('arpStop'));
+    });
+
+    const reverbSlider = document.getElementById('reverb-slider');
+    const reverbVal = document.getElementById('reverb-val');
+    reverbSlider.addEventListener('input', () => {
+      const val = Number(reverbSlider.value);
+      reverbVal.textContent = `${val}%`;
+      sampleBank.setReverbMix(val / 100);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (document.getElementById('studio-modal-backdrop').classList.contains('is-open')) return;
+      if (!document.getElementById('preload-overlay').classList.contains('is-hidden')) return;
+
+      const k = e.key.toUpperCase();
+      if (k === 'D' || k === ' ' || k === '0') {
+        e.preventDefault();
+        strikeNote('D', 0.22, 0.96);
+      } else if (/^[1-9]$/.test(k)) {
+        e.preventDefault();
+        strikeNote(k, 0.24, 0.94);
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 6. UNIFIED SCORE PLAYER & GUIDED PRACTICE ENGINE
+     * ============================================================================
+     */
+    const GUIDE_START_RATIO = 1.40;
+    const GUIDE_END_RATIO = 1.00;
+    const GUIDE_RING_STROKE_WIDTH = '2.0';
+    const WAIT_PAUSE_PROGRESS = 0.95;
+    const WAIT_EARLY_HIT_PROGRESS = 0.45;
+    const RHYTHM_PURE_MS = 150;
+    const RHYTHM_FLOW_MS = 280;
+    const RHYTHM_HIT_WINDOW_EARLY = 0.28;
+    const RHYTHM_HIT_WINDOW_LATE = 0.28;
+
+    const judgmentTextEl = document.getElementById('judgment-text');
+    let judgmentHideTimer = null;
+
+    function clearJudgmentDisplay() {
+      if (judgmentHideTimer) {
+        clearTimeout(judgmentHideTimer);
+        judgmentHideTimer = null;
+      }
+      judgmentTextEl.textContent = '';
+      judgmentTextEl.className = 'judgment-text';
+    }
+
+    function showFluorescentJudgment(grade) {
+      if (grade !== 'pure' && grade !== 'flow') return;
+      if (judgmentHideTimer) {
+        clearTimeout(judgmentHideTimer);
+        judgmentHideTimer = null;
+      }
+      judgmentTextEl.className = 'judgment-text';
+      judgmentTextEl.textContent = grade === 'pure' ? t('judgePure') : t('judgeFlow');
+      // Force reflow so rapid consecutive hits cleanly restart the single-slot animation
+      void judgmentTextEl.offsetWidth;
+      judgmentTextEl.classList.add(grade === 'pure' ? 'is-pure' : 'is-flow', 'is-popping');
+      judgmentHideTimer = setTimeout(() => {
+        judgmentTextEl.className = 'judgment-text';
+        judgmentTextEl.textContent = '';
+        judgmentHideTimer = null;
+      }, 660);
+    }
+
+    // End-of-Song Summary Modal (Rhythm Mode Only)
+    const summaryBackdrop = document.getElementById('summary-modal-backdrop');
+    const summarySongTitleEl = document.getElementById('summary-song-title');
+    const summarySpeedBadgeEl = document.getElementById('summary-speed-badge');
+    const summaryValPure = document.getElementById('summary-val-pure');
+    const summaryValFlow = document.getElementById('summary-val-flow');
+    const summaryValCombo = document.getElementById('summary-val-combo');
+    const summaryValMiss = document.getElementById('summary-val-miss');
+
+    function closeSummaryModal() {
+      summaryBackdrop.classList.remove('is-open');
+    }
+
+    function openSummaryModal(score, speedStr, bpm, stats) {
+      summarySongTitleEl.textContent = getScoreDisplayTitle(score);
+      summarySpeedBadgeEl.textContent = `${speedStr}× · ${bpm} BPM`;
+      summaryValPure.textContent = String(stats.pure);
+      summaryValFlow.textContent = String(stats.flow);
+      summaryValCombo.textContent = String(stats.maxCombo);
+      summaryValMiss.textContent = String(stats.miss);
+      summaryBackdrop.classList.add('is-open');
+    }
+
+    document.getElementById('btn-summary-close').addEventListener('click', closeSummaryModal);
+    summaryBackdrop.addEventListener('click', (e) => {
+      if (e.target === summaryBackdrop) closeSummaryModal();
+    });
+
+    class ScorePlayer {
+      constructor() {
+        this.score = null;
+        this.mode = 'listen';
+        this.isPlaying = false;
+        this.isPhraseLooping = false;
+        this.metronomeEnabled = false;
+
+        this.speedMultipliers = [0.5, 0.75, 1.0];
+        this.speedIdx = 2;
+
+        this.currentMeasureIdx = 0;
+        this.currentSlotIdx = 0;
+        this.nextStepTime = 0;
+        this.schedulerTimer = null;
+        this.visualQueue = [];
+
+        this.phrases = [];
+        this.activePhraseIdx = 0;
+        this.timelineEvents = [];
+        this.activeInstances = [];
+        this.resolvedKeys = new Set();
+        this.hasPracticeSession = false;
+        this.baseCursorSec = 0;
+        this.loopCycle = 0;
+        this.lastFrameMs = 0;
+        this.isWaitingForInput = false;
+        this.waitingTimestamp = null;
+        this.lastMetronomeBeatIndex = -1;
+        this.practiceHits = 0;
+        this.practiceTotalPassed = 0;
+        this.pureCount = 0;
+        this.flowCount = 0;
+        this.missCount = 0;
+        this.currentCombo = 0;
+        this.maxCombo = 0;
+
+        this.rafId = null;
+        this.lastHighlightedKey = '';
+
+        this.btnPlay = document.getElementById('btn-score-play');
+        this.btnStop = document.getElementById('btn-score-stop');
+        this.btnSpeed = document.getElementById('btn-score-speed');
+        this.speedText = document.getElementById('score-speed-text');
+        this.btnLoop = document.getElementById('btn-score-loop');
+        this.btnMetro = document.getElementById('btn-score-metro');
+        this.toggleHandColor = document.getElementById('toggle-hand-color');
+        this.toggleHandColorLabel = document.getElementById('hand-color-toggle-label');
+        this.handLegendColors = document.getElementById('hand-legend-colors');
+        this.statusPill = document.getElementById('practice-status-pill');
+        this.statusText = document.getElementById('practice-status-text');
+        this.stripEl = document.getElementById('mini-tab-strip');
+        this.modeButtons = Array.from(document.querySelectorAll('.mode-pill'));
+
+        this._bindEvents();
+      }
+
+      _bindEvents() {
+        this.modeButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextMode = btn.dataset.mode;
+            if (nextMode && nextMode !== this.mode) this.setMode(nextMode);
+          });
+        });
+
+        this.btnPlay.addEventListener('click', () => {
+          if (this.isPlaying) this.pause();
+          else this.play();
+        });
+
+        this.btnStop.addEventListener('click', () => this.stop());
+
+        this.btnSpeed.addEventListener('click', () => {
+          this.speedIdx = (this.speedIdx + 1) % this.speedMultipliers.length;
+          this.updateSpeedLabel();
+          if (this.mode !== 'listen') this._updateStatusPill();
+        });
+
+        this.btnLoop.addEventListener('click', () => {
+          this.isPhraseLooping = !this.isPhraseLooping;
+          this._syncActivePhraseFromMeasure(this.currentMeasureIdx);
+          this._updateLoopButtonUI();
+          this._highlightLoopRangeInMiniTab();
+        });
+
+        this.btnMetro.addEventListener('click', () => {
+          this.metronomeEnabled = !this.metronomeEnabled;
+          this.btnMetro.classList.toggle('is-active', this.metronomeEnabled);
+          showToast(this.metronomeEnabled ? t('metroOnToast') : t('metroOffToast'));
+        });
+
+        if (this.toggleHandColor) {
+          this.toggleHandColor.checked = isHandColorEnabled;
+          this.toggleHandColor.addEventListener('change', () => {
+            isHandColorEnabled = this.toggleHandColor.checked;
+            this.toggleHandColorLabel.classList.toggle('is-checked', isHandColorEnabled);
+            this.handLegendColors.classList.toggle('is-unified', !isHandColorEnabled);
+            this.activeInstances.forEach((inst) => {
+              if (inst.el) inst.el.setAttribute('stroke', getFxColor(inst.event.hand, inst.altShade));
+            });
+            showToast(isHandColorEnabled ? t('handColorOnToast') : t('handColorOffToast'));
+          });
+        }
+      }
+
+      isPracticeActive() {
+        return this.isPlaying && (this.mode === 'wait' || this.mode === 'rhythm');
+      }
+
+      setMode(mode) {
+        this.stop();
+        this.mode = mode;
+        this.modeButtons.forEach((btn) => {
+          const active = btn.dataset.mode === mode;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        this.btnMetro.style.display = mode === 'rhythm' ? 'inline-flex' : 'none';
+        this._updatePlayButtonLabel();
+        this._updateStatusPill();
+      }
+
+      getSpeed() {
+        return this.speedMultipliers[this.speedIdx] || 1.0;
+      }
+
+      getEffectiveBpm() {
+        const baseBpm = this.score && this.score.bpm ? this.score.bpm : 85;
+        return Math.max(20, Math.round(baseBpm * this.getSpeed()));
+      }
+
+      getLeadTimeSec() {
+        return this.getSpeed() <= 0.51 ? 1.55 : 1.10;
+      }
+
+      getBaseStepDurationSec() {
+        if (!this.score) return 0.35;
+        const bpm = this.score.bpm || 85;
+        const beats = this.score.beatsPerMeasure || 3;
+        const slots = this.score.slotsPerMeasure || 6;
+        return ((60 / bpm) * beats) / slots;
+      }
+
+      getStepDurationSec() {
+        return this.getBaseStepDurationSec() / this.getSpeed();
+      }
+
+      _updatePlayButtonLabel() {
+        if (this.isPlaying) {
+          this.btnPlay.textContent = t('pause');
+        } else if (this.mode === 'wait') {
+          this.btnPlay.textContent = t('playWait');
+        } else if (this.mode === 'rhythm') {
+          this.btnPlay.textContent = t('playRhythm');
+        } else {
+          this.btnPlay.textContent = t('playDemo');
+        }
+      }
+
+      updateSpeedLabel() {
+        const mult = this.getSpeed();
+        const multStr = mult === 1 ? '1.0' : String(mult);
+        this.speedText.textContent = `${multStr}× · ${this.getEffectiveBpm()}`;
+      }
+
+      _computePhrases() {
+        this.phrases = [];
+        if (!this.score || !this.score.measures.length) return;
+        const measures = this.score.measures;
+        const hasNamedSections = measures.some((m, idx) => idx > 0 && m.section && m.section.trim().length > 0);
+
+        if (hasNamedSections) {
+          let startIdx = 0;
+          let label = measures[0].section || '乐句 1';
+          for (let i = 1; i < measures.length; i++) {
+            if (measures[i].section && measures[i].section.trim().length > 0) {
+              this.phrases.push({ startIdx, endIdx: i - 1, label });
+              startIdx = i;
+              label = measures[i].section.trim();
+            }
+          }
+          this.phrases.push({ startIdx, endIdx: measures.length - 1, label });
+        } else {
+          for (let i = 0; i < measures.length; i += 4) {
+            const endIdx = Math.min(measures.length - 1, i + 3);
+            this.phrases.push({ startIdx: i, endIdx, label: `M${i + 1}-${endIdx + 1}` });
+          }
+        }
+        this.activePhraseIdx = 0;
+      }
+
+      _syncActivePhraseFromMeasure(measureIdx) {
+        if (!this.phrases.length) return;
+        const found = this.phrases.findIndex((p) => measureIdx >= p.startIdx && measureIdx <= p.endIdx);
+        this.activePhraseIdx = found >= 0 ? found : 0;
+      }
+
+      _getActivePhraseRange() {
+        if (!this.score || !this.score.measures.length) return { startIdx: 0, endIdx: 0 };
+        if (this.isPhraseLooping && this.phrases[this.activePhraseIdx]) {
+          return this.phrases[this.activePhraseIdx];
+        }
+        return { startIdx: 0, endIdx: this.score.measures.length - 1 };
+      }
+
+      _updateLoopButtonUI() {
+        this.btnLoop.classList.toggle('is-active', this.isPhraseLooping);
+        if (this.isPhraseLooping && this.phrases[this.activePhraseIdx]) {
+          const ph = this.phrases[this.activePhraseIdx];
+          const mStart = this.score.measures[ph.startIdx].num;
+          const mEnd = this.score.measures[ph.endIdx].num;
+          this.btnLoop.textContent = t('loopOn', mStart, mEnd);
+        } else {
+          this.btnLoop.textContent = t('loopOff');
+        }
+      }
+
+      _highlightLoopRangeInMiniTab() {
+        const cards = this.stripEl.querySelectorAll('.mini-measure');
+        if (!this.isPhraseLooping || !this.phrases[this.activePhraseIdx]) {
+          cards.forEach((c) => c.classList.remove('is-in-loop'));
+          return;
+        }
+        const { startIdx, endIdx } = this.phrases[this.activePhraseIdx];
+        cards.forEach((c) => {
+          const idx = Number(c.dataset.mIdx);
+          c.classList.toggle('is-in-loop', idx >= startIdx && idx <= endIdx);
+        });
+      }
+
+      _buildTimelineEvents() {
+        this.timelineEvents = [];
+        if (!this.score) return;
+        const baseStepSec = this.getBaseStepDurationSec();
+        const slotsPerMeasure = this.score.slotsPerMeasure || 6;
+        let uid = 0;
+
+        this.score.measures.forEach((m, mIdx) => {
+          m.steps.forEach((st, sIdx) => {
+            const baseTimeSec = (mIdx * slotsPerMeasure + sIdx) * baseStepSec;
+            const usedInSlot = new Set();
+            (st.R || []).forEach((nId) => {
+              if (!VALID_NOTE_IDS.has(nId) || usedInSlot.has(nId)) return;
+              usedInSlot.add(nId);
+              this.timelineEvents.push({ uid: uid++, measureIdx: mIdx, slotIdx: sIdx, measureNum: m.num, noteId: nId, hand: 'R', baseTimeSec });
+            });
+            (st.L || []).forEach((nId) => {
+              if (!VALID_NOTE_IDS.has(nId) || usedInSlot.has(nId)) return;
+              usedInSlot.add(nId);
+              this.timelineEvents.push({ uid: uid++, measureIdx: mIdx, slotIdx: sIdx, measureNum: m.num, noteId: nId, hand: 'L', baseTimeSec });
+            });
+          });
+        });
+      }
+
+      loadScore(score) {
+        this.stop();
+        this.score = score;
+        this._computePhrases();
+        this._buildTimelineEvents();
+        this.updateSpeedLabel();
+        this.renderMiniTab();
+        this._updateLoopButtonUI();
+        this._highlightLoopRangeInMiniTab();
+        this._updateStatusPill();
+      }
+
+      renderMiniTab() {
+        if (!this.score) {
+          this.stripEl.innerHTML = '';
+          return;
+        }
+        this.stripEl.innerHTML = '';
+        this.score.measures.forEach((m, mIdx) => {
+          const mDiv = document.createElement('div');
+          mDiv.className = 'mini-measure';
+          mDiv.dataset.mIdx = mIdx;
+          mDiv.title = `点击从第 ${m.num} 小节开始`;
+
+          const head = document.createElement('div');
+          head.className = 'mini-measure-head';
+          const numSpan = document.createElement('span');
+          numSpan.textContent = m.num;
+          head.appendChild(numSpan);
+          if (m.section) {
+            const secSpan = document.createElement('span');
+            secSpan.className = 'mini-measure-sec';
+            secSpan.textContent = m.section;
+            head.appendChild(secSpan);
+          }
+          mDiv.appendChild(head);
+
+          const grid = document.createElement('div');
+          grid.className = 'mini-measure-grid';
+
+          m.steps.forEach((st, sIdx) => {
+            const slotDiv = document.createElement('div');
+            slotDiv.className = 'mini-slot';
+            slotDiv.id = `mslot-${mIdx}-${sIdx}`;
+
+            const topSpan = document.createElement('span');
+            topSpan.className = 'note-r';
+            topSpan.textContent = (st.R || []).join('');
+
+            const botSpan = document.createElement('span');
+            botSpan.className = 'note-l';
+            botSpan.textContent = (st.L || []).join('');
+
+            slotDiv.appendChild(topSpan);
+            slotDiv.appendChild(botSpan);
+            grid.appendChild(slotDiv);
+          });
+
+          mDiv.appendChild(grid);
+          mDiv.addEventListener('click', () => this.seekAndPlay(mIdx));
+          this.stripEl.appendChild(mDiv);
+        });
+      }
+
+      seekAndPlay(measureIdx) {
+        if (!this.score) return;
+        this.pause();
+        this._clearGuideVisuals();
+        this.currentMeasureIdx = Math.max(0, Math.min(this.score.measures.length - 1, measureIdx));
+        this.currentSlotIdx = 0;
+        this._syncActivePhraseFromMeasure(this.currentMeasureIdx);
+        this._updateLoopButtonUI();
+        this._highlightLoopRangeInMiniTab();
+        this._highlightPlayhead(this.currentMeasureIdx, 0, true);
+        this._resetPracticeCursorToMeasure(this.currentMeasureIdx);
+        this.play();
+      }
+
+      _resetPracticeCursorToMeasure(startMeasureIdx) {
+        this._clearGuideVisuals();
+        clearJudgmentDisplay();
+        this.activeInstances = [];
+        this.resolvedKeys.clear();
+        this.hasPracticeSession = true;
+        this.isWaitingForInput = false;
+        this.waitingTimestamp = null;
+        this.loopCycle = 0;
+        this.lastMetronomeBeatIndex = -1;
+        this.practiceHits = 0;
+        this.practiceTotalPassed = 0;
+        this.pureCount = 0;
+        this.flowCount = 0;
+        this.missCount = 0;
+        this.currentCombo = 0;
+        this.maxCombo = 0;
+
+        const baseMeasureSec = this.getBaseStepDurationSec() * (this.score.slotsPerMeasure || 6);
+        const startBaseSec = startMeasureIdx * baseMeasureSec;
+        this.baseCursorSec = startBaseSec - this.getLeadTimeSec() * this.getSpeed();
+      }
+
+      play() {
+        if (!this.score || !sampleBank.ctx) return;
+        stopDemo();
+        if (sampleBank.ctx.state === 'suspended') sampleBank.ctx.resume().catch(() => {});
+
+        const { startIdx, endIdx } = this._getActivePhraseRange();
+        if (this.currentMeasureIdx < startIdx || this.currentMeasureIdx > endIdx) {
+          this.currentMeasureIdx = startIdx;
+          this.currentSlotIdx = 0;
+        }
+
+        this.isPlaying = true;
+        this._updatePlayButtonLabel();
+
+        if (this.mode === 'listen') {
+          this.nextStepTime = sampleBank.ctx.currentTime + 0.06;
+          this.visualQueue = [];
+          this.schedulerTimer = setInterval(() => this._scheduleListenLoop(), 25);
+          this._listenVisualLoop();
+        } else {
+          if (!this.hasPracticeSession) {
+            this._resetPracticeCursorToMeasure(this.currentMeasureIdx);
+          }
+          this.lastFrameMs = performance.now();
+          this._updateStatusPill();
+          this._practiceLoop(this.lastFrameMs);
+        }
+      }
+
+      pause() {
+        this.isPlaying = false;
+        this._updatePlayButtonLabel();
+        if (this.schedulerTimer) {
+          clearInterval(this.schedulerTimer);
+          this.schedulerTimer = null;
+        }
+        if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        this.visualQueue = [];
+        this._updateStatusPill();
+      }
+
+      stop() {
+        this.pause();
+        this._clearGuideVisuals();
+        clearJudgmentDisplay();
+        this.activeInstances = [];
+        this.resolvedKeys.clear();
+        this.hasPracticeSession = false;
+        this.isWaitingForInput = false;
+        this.waitingTimestamp = null;
+        this.practiceHits = 0;
+        this.practiceTotalPassed = 0;
+        this.pureCount = 0;
+        this.flowCount = 0;
+        this.missCount = 0;
+        this.currentCombo = 0;
+        this.maxCombo = 0;
+
+        const { startIdx } = this._getActivePhraseRange();
+        this.currentMeasureIdx = this.isPhraseLooping ? startIdx : 0;
+        this.currentSlotIdx = 0;
+        this._clearPlayhead();
+        this._updateStatusPill();
+      }
+
+      _scheduleListenLoop() {
+        if (!this.isPlaying || this.mode !== 'listen' || !this.score || !sampleBank.ctx) return;
+        const lookahead = 0.14;
+        const { startIdx, endIdx } = this._getActivePhraseRange();
+
+        while (this.nextStepTime < sampleBank.ctx.currentTime + lookahead) {
+          if (this.currentMeasureIdx > endIdx) {
+            if (this.isPhraseLooping) {
+              this.currentMeasureIdx = startIdx;
+              this.currentSlotIdx = 0;
+            } else {
+              this.visualQueue.push({ time: this.nextStepTime, isEnd: true });
+              clearInterval(this.schedulerTimer);
+              this.schedulerTimer = null;
+              return;
+            }
+          }
+
+          const mIdx = this.currentMeasureIdx;
+          const sIdx = this.currentSlotIdx;
+          const step = this.score.measures[mIdx].steps[sIdx];
+          const stepTime = this.nextStepTime;
+          const isDownbeat = sIdx === 0;
+          const triggeredEvents = [];
+
+          if (step) {
+            (step.R || []).forEach((nId) => {
+              if (!VALID_NOTE_IDS.has(nId)) return;
+              const res = sampleBank.playNote(nId, 0.22 + Math.random() * 0.14, isDownbeat ? 0.94 : 0.84, stepTime);
+              if (res) triggeredEvents.push({ noteId: nId, varIdx: res.variationIndex, hand: 'R' });
+            });
+            (step.L || []).forEach((nId) => {
+              if (!VALID_NOTE_IDS.has(nId)) return;
+              const res = sampleBank.playNote(nId, 0.18 + Math.random() * 0.14, isDownbeat ? 0.90 : 0.80, stepTime);
+              if (res) triggeredEvents.push({ noteId: nId, varIdx: res.variationIndex, hand: 'L' });
+            });
+          }
+
+          this.visualQueue.push({ time: stepTime, mIdx, sIdx, events: triggeredEvents });
+
+          this.nextStepTime += this.getStepDurationSec();
+          this.currentSlotIdx++;
+          if (this.currentSlotIdx >= this.score.slotsPerMeasure) {
+            this.currentSlotIdx = 0;
+            this.currentMeasureIdx++;
+          }
+        }
+      }
+
+      _listenVisualLoop() {
+        if (!this.isPlaying || this.mode !== 'listen' || !sampleBank.ctx) return;
+        const now = sampleBank.ctx.currentTime;
+
+        while (this.visualQueue.length > 0 && this.visualQueue[0].time <= now + 0.012) {
+          const item = this.visualQueue.shift();
+          if (item.isEnd) {
+            const title = getScoreDisplayTitle(this.score);
+            this.stop();
+            showToast(t('demoDoneToast', title));
+            return;
+          }
+          this._highlightPlayhead(item.mIdx, item.sIdx, item.sIdx === 0);
+          item.events.forEach((ev) => triggerNoteVisual(ev.noteId, ev.varIdx, ev.hand, true));
+        }
+
+        this.rafId = requestAnimationFrame(() => this._listenVisualLoop());
+      }
+
+      _createGuideRingEl(note, hand, altShade = false) {
+        const circle = document.createElementNS(SVG_NS, 'circle');
+        circle.setAttribute('class', 'guide-ring');
+        circle.setAttribute('cx', note.x);
+        circle.setAttribute('cy', note.y);
+        circle.setAttribute('r', (note.r * GUIDE_START_RATIO).toFixed(2));
+        circle.setAttribute('stroke', getFxColor(hand, altShade));
+        circle.setAttribute('stroke-opacity', '0.36');
+        circle.setAttribute('stroke-width', GUIDE_RING_STROKE_WIDTH);
+        circle.setAttribute('vector-effect', 'non-scaling-stroke');
+        guideRingLayer.appendChild(circle);
+        return circle;
+      }
+
+      _removeRingInstance(inst, fadeOut = false) {
+        if (!inst || !inst.el) return;
+        const el = inst.el;
+        inst.el = null;
+        if (fadeOut) {
+          el.classList.add('is-fading-out');
+          setTimeout(() => {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 200);
+        } else if (el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      }
+
+      _clearGuideVisuals() {
+        this.activeInstances.forEach((inst) => this._removeRingInstance(inst, false));
+        guideRingLayer.innerHTML = '';
+        noteAnchorMap.forEach((anchor) => anchor.classList.remove('is-active', 'is-waiting'));
+      }
+
+      _spawnUpcomingInstances(rangeStartSec, rangeEndSec, leadBaseSec) {
+        const rangeDur = Math.max(0.001, rangeEndSec - rangeStartSec);
+        const horizonEnd = this.baseCursorSec + leadBaseSec;
+        const cyclesToCheck = this.isPhraseLooping ? [this.loopCycle, this.loopCycle + 1] : [this.loopCycle];
+
+        for (const cycle of cyclesToCheck) {
+          const cycleOffset = cycle * rangeDur;
+          for (const ev of this.timelineEvents) {
+            if (ev.baseTimeSec < rangeStartSec - 0.001 || ev.baseTimeSec >= rangeEndSec - 0.001) continue;
+            const targetBaseSec = ev.baseTimeSec + cycleOffset;
+            if (targetBaseSec > horizonEnd || targetBaseSec < this.baseCursorSec - 0.35) continue;
+
+            const key = `${cycle}_${ev.uid}`;
+            if (this.resolvedKeys.has(key) || this.activeInstances.some((inst) => inst.key === key)) continue;
+
+            const note = sampleBank.notesMap.get(ev.noteId);
+            if (!note) continue;
+
+            // 2-state color alternation for overlapping rings on the same pad
+            const sameNoteActive = this.activeInstances
+              .filter((inst) => (inst.status === 'pending' || inst.status === 'waiting') && inst.event.noteId === ev.noteId)
+              .sort((a, b) => a.targetBaseSec - b.targetBaseSec);
+            const altShade = sameNoteActive.length > 0 ? !sameNoteActive[sameNoteActive.length - 1].altShade : false;
+
+            this.activeInstances.push({
+              key,
+              event: ev,
+              note,
+              targetBaseSec,
+              altShade,
+              status: 'pending',
+              el: this._createGuideRingEl(note, ev.hand, altShade),
+            });
+          }
+        }
+      }
+
+      _practiceLoop(nowMs) {
+        if (!this.isPlaying || this.mode === 'listen' || !this.score) return;
+
+        const dtReal = Math.min(0.05, Math.max(0, (nowMs - this.lastFrameMs) / 1000));
+        this.lastFrameMs = nowMs;
+
+        const speed = this.getSpeed();
+        const leadRealSec = this.getLeadTimeSec();
+        const leadBaseSec = leadRealSec * speed;
+
+        const slotsPerMeasure = this.score.slotsPerMeasure || 6;
+        const baseStepSec = this.getBaseStepDurationSec();
+        const baseMeasureSec = baseStepSec * slotsPerMeasure;
+        const { startIdx, endIdx } = this._getActivePhraseRange();
+        const rangeStartSec = startIdx * baseMeasureSec;
+        const rangeEndSec = (endIdx + 1) * baseMeasureSec;
+        const rangeDur = Math.max(0.001, rangeEndSec - rangeStartSec);
+
+        if (!this.isWaitingForInput) {
+          this.baseCursorSec += dtReal * speed;
+        }
+
+        if (this.mode === 'rhythm' && this.metronomeEnabled && this.baseCursorSec >= rangeStartSec) {
+          const baseBeatSec = 60 / (this.score.bpm || 85);
+          const beatIndex = Math.floor((this.baseCursorSec - rangeStartSec) / baseBeatSec);
+          if (beatIndex !== this.lastMetronomeBeatIndex && beatIndex >= 0) {
+            this.lastMetronomeBeatIndex = beatIndex;
+            const isDownbeat = beatIndex % (this.score.beatsPerMeasure || 3) === 0;
+            sampleBank.playMetronomeTick(isDownbeat);
+          }
+        }
+
+        const currentCycleEndSec = rangeStartSec + (this.loopCycle + 1) * rangeDur;
+        if (this.isPhraseLooping && this.baseCursorSec >= currentCycleEndSec) {
+          this.loopCycle++;
+        }
+
+        this._spawnUpcomingInstances(rangeStartSec, rangeEndSec, leadBaseSec);
+
+        // Wait Mode auto-pause at 95%
+        if (this.mode === 'wait' && !this.isWaitingForInput) {
+          const unhit = this.activeInstances
+            .filter((inst) => inst.status === 'pending' || inst.status === 'waiting')
+            .sort((a, b) => a.targetBaseSec - b.targetBaseSec);
+
+          if (unhit.length > 0) {
+            const earliest = unhit[0];
+            const remReal = (earliest.targetBaseSec - this.baseCursorSec) / speed;
+            const progress = 1 - remReal / leadRealSec;
+
+            if (progress >= WAIT_PAUSE_PROGRESS) {
+              this.baseCursorSec = earliest.targetBaseSec - (1 - WAIT_PAUSE_PROGRESS) * leadBaseSec;
+              this.isWaitingForInput = true;
+              this.waitingTimestamp = earliest.targetBaseSec;
+
+              unhit.forEach((inst) => {
+                if (Math.abs(inst.targetBaseSec - this.waitingTimestamp) < 0.008) {
+                  inst.status = 'waiting';
+                }
+              });
+              this._updateStatusPill();
+            }
+          }
+        }
+
+        const activeAnchorInfo = new Map();
+        const breatheWave = 0.5 + 0.5 * Math.sin(nowMs * 0.0055);
+
+        for (let i = this.activeInstances.length - 1; i >= 0; i--) {
+          const inst = this.activeInstances[i];
+          if (inst.status === 'hit' || inst.status === 'missed') {
+            this.activeInstances.splice(i, 1);
+            continue;
+          }
+
+          const remReal = (inst.targetBaseSec - this.baseCursorSec) / speed;
+          const rawProgress = 1 - remReal / leadRealSec;
+
+          if (this.mode === 'rhythm' && remReal < -RHYTHM_HIT_WINDOW_LATE) {
+            inst.status = 'missed';
+            this.resolvedKeys.add(inst.key);
+            this.practiceTotalPassed++;
+            this.missCount++;
+            this.currentCombo = 0;
+            this._removeRingInstance(inst, true);
+            this.activeInstances.splice(i, 1);
+            this._updateStatusPill();
+            continue;
+          }
+
+          if (rawProgress < 0) {
+            if (inst.el) inst.el.setAttribute('stroke-opacity', '0');
+            continue;
+          }
+
+          const clampedP = Math.max(0, Math.min(1, rawProgress));
+          const isWaiting = inst.status === 'waiting';
+          const isPostTargetGrace = this.mode === 'rhythm' && remReal < 0;
+
+          const radiusScale = isWaiting
+            ? 1.012 + breatheWave * 0.024
+            : GUIDE_START_RATIO - (GUIDE_START_RATIO - GUIDE_END_RATIO) * clampedP;
+
+          let opacity;
+          if (isWaiting) {
+            opacity = 0.72 + breatheWave * 0.28;
+          } else if (isPostTargetGrace) {
+            const graceRatio = Math.max(0, 1 + remReal / RHYTHM_HIT_WINDOW_LATE);
+            opacity = 0.85 * graceRatio;
+          } else {
+            opacity = 0.36 + 0.64 * clampedP;
+          }
+
+          if (inst.el) {
+            inst.el.setAttribute('stroke', getFxColor(inst.event.hand, inst.altShade));
+            inst.el.setAttribute('r', (inst.note.r * radiusScale).toFixed(2));
+            inst.el.setAttribute('stroke-opacity', opacity.toFixed(3));
+            inst.el.setAttribute('stroke-width', GUIDE_RING_STROKE_WIDTH);
+          }
+
+          const prevAnchor = activeAnchorInfo.get(inst.event.noteId);
+          if (!prevAnchor || isWaiting) {
+            activeAnchorInfo.set(inst.event.noteId, {
+              hand: inst.event.hand,
+              isWaiting: isWaiting || (prevAnchor && prevAnchor.isWaiting),
+            });
+          }
+        }
+
+        noteAnchorMap.forEach((anchorEl, noteId) => {
+          const info = activeAnchorInfo.get(noteId);
+          if (info) {
+            anchorEl.setAttribute('fill', getFxColor(info.hand));
+            anchorEl.classList.add('is-active');
+            anchorEl.classList.toggle('is-waiting', Boolean(info.isWaiting));
+          } else {
+            anchorEl.classList.remove('is-active', 'is-waiting');
+          }
+        });
+
+        if (this.baseCursorSec >= rangeStartSec) {
+          const offsetInRange = ((this.baseCursorSec - rangeStartSec) % rangeDur + rangeDur) % rangeDur;
+          const absBaseSec = rangeStartSec + offsetInRange;
+          const totalSlot = Math.floor(absBaseSec / baseStepSec);
+          const mIdx = Math.min(endIdx, Math.floor(totalSlot / slotsPerMeasure));
+          const sIdx = totalSlot % slotsPerMeasure;
+          this.currentMeasureIdx = mIdx;
+          this.currentSlotIdx = sIdx;
+          this._highlightPlayhead(mIdx, sIdx, sIdx === 0);
+        }
+
+        if (!this.isPhraseLooping && this.baseCursorSec > rangeEndSec + RHYTHM_HIT_WINDOW_LATE * speed + 0.1 && this.activeInstances.length === 0) {
+          const finishedMode = this.mode;
+          const finishedScore = this.score;
+          const mult = this.getSpeed();
+          const speedStr = mult === 1 ? '1.0' : String(mult);
+          const effBpm = this.getEffectiveBpm();
+          const finalStats = {
+            pure: this.pureCount,
+            flow: this.flowCount,
+            maxCombo: this.maxCombo,
+            miss: this.missCount,
+          };
+          this.stop();
+          if (finishedMode === 'rhythm') {
+            openSummaryModal(finishedScore, speedStr, effBpm, finalStats);
+          } else {
+            showToast(t('waitDoneToast', getScoreDisplayTitle(finishedScore)));
+          }
+          return;
+        }
+
+        this.rafId = requestAnimationFrame((ts) => this._practiceLoop(ts));
+      }
+
+      handleUserNoteInput(noteId) {
+        if (!this.isPracticeActive()) return null;
+        const speed = this.getSpeed();
+        const leadRealSec = this.getLeadTimeSec();
+
+        const allUnhit = this.activeInstances
+          .filter((inst) => inst.status === 'pending' || inst.status === 'waiting')
+          .sort((a, b) => a.targetBaseSec - b.targetBaseSec);
+
+        if (allUnhit.length === 0) return null;
+
+        if (this.mode === 'wait') {
+          let match = null;
+          if (this.isWaitingForInput) {
+            match = allUnhit.find(
+              (inst) =>
+                inst.status === 'waiting' &&
+                Math.abs(inst.targetBaseSec - this.waitingTimestamp) < 0.008 &&
+                inst.event.noteId === noteId
+            );
+          } else {
+            const earliestTs = allUnhit[0].targetBaseSec;
+            const remReal = (earliestTs - this.baseCursorSec) / speed;
+            const progress = 1 - remReal / leadRealSec;
+            if (progress >= WAIT_EARLY_HIT_PROGRESS) {
+              match = allUnhit.find(
+                (inst) =>
+                  Math.abs(inst.targetBaseSec - earliestTs) < 0.008 &&
+                  inst.event.noteId === noteId
+              );
+            }
+          }
+
+          if (!match) return null;
+
+          match.status = 'hit';
+          this.resolvedKeys.add(match.key);
+          this.practiceHits++;
+          this.practiceTotalPassed++;
+          this._removeRingInstance(match, false);
+
+          if (this.isWaitingForInput) {
+            const remainingWaiting = this.activeInstances.some(
+              (inst) =>
+                inst.status === 'waiting' &&
+                Math.abs(inst.targetBaseSec - this.waitingTimestamp) < 0.008
+            );
+            if (!remainingWaiting) {
+              this.isWaitingForInput = false;
+              this.waitingTimestamp = null;
+              this.baseCursorSec = Math.max(this.baseCursorSec, match.targetBaseSec + 0.001);
+              this.lastFrameMs = performance.now();
+            }
+          }
+
+          this._updateStatusPill();
+          return { matched: true, hand: match.event.hand };
+        }
+
+        if (this.mode === 'rhythm') {
+          const candidates = allUnhit.filter((inst) => inst.event.noteId === noteId);
+          const match = candidates.find((inst) => {
+            const remReal = (inst.targetBaseSec - this.baseCursorSec) / speed;
+            return remReal <= RHYTHM_HIT_WINDOW_EARLY && remReal >= -RHYTHM_HIT_WINDOW_LATE;
+          });
+          if (!match) return null;
+
+          const deltaMs = Math.abs((match.targetBaseSec - this.baseCursorSec) / speed) * 1000;
+          const grade = deltaMs <= RHYTHM_PURE_MS ? 'pure' : 'flow';
+
+          match.status = 'hit';
+          this.resolvedKeys.add(match.key);
+          this.practiceHits++;
+          this.practiceTotalPassed++;
+          if (grade === 'pure') this.pureCount++;
+          else this.flowCount++;
+          this.currentCombo++;
+          if (this.currentCombo > this.maxCombo) this.maxCombo = this.currentCombo;
+
+          this._removeRingInstance(match, false);
+          showFluorescentJudgment(grade);
+          this._updateStatusPill();
+          return { matched: true, hand: match.event.hand, grade };
+        }
+
+        return null;
+      }
+
+      _updateStatusPill() {
+        if (this.mode === 'listen') {
+          this.statusPill.classList.remove('is-visible', 'is-waiting');
+          return;
+        }
+        this.statusPill.classList.add('is-visible');
+        this.statusPill.classList.toggle('is-waiting', this.isWaitingForInput);
+
+        if (this.mode === 'wait') {
+          if (this.isWaitingForInput) {
+            const rhTag = currentLang === 'en' ? 'R' : '右';
+            const lhTag = currentLang === 'en' ? 'L' : '左';
+            const waitingNotes = this.activeInstances
+              .filter((inst) => inst.status === 'waiting')
+              .map((inst) => `${inst.event.noteId}(${inst.event.hand === 'R' ? rhTag : lhTag})`);
+            this.statusText.textContent = t('waitStatusWaiting', [...new Set(waitingNotes)].join(' + '));
+          } else if (this.isPlaying) {
+            this.statusText.textContent = t('waitStatusActive', this.getLeadTimeSec().toFixed(2));
+          } else {
+            this.statusText.textContent = t('waitStatusIdle');
+          }
+        } else if (this.mode === 'rhythm') {
+          const leadStr = this.getLeadTimeSec().toFixed(2);
+          this.statusText.textContent =
+            this.practiceTotalPassed > 0
+              ? t('rhythmStatusStats', this.practiceHits, this.practiceTotalPassed, leadStr)
+              : t('rhythmStatusIdle', leadStr);
+        }
+      }
+
+      _clearPlayhead() {
+        this.stripEl.querySelectorAll('.is-playhead').forEach((el) => el.classList.remove('is-playhead'));
+        this.stripEl.querySelectorAll('.is-current').forEach((el) => el.classList.remove('is-current'));
+        this.lastHighlightedKey = '';
+      }
+
+      _highlightPlayhead(mIdx, sIdx, scrollIntoView) {
+        const key = `${mIdx}-${sIdx}`;
+        if (key === this.lastHighlightedKey) return;
+        this._clearPlayhead();
+        this.lastHighlightedKey = key;
+
+        const slotEl = document.getElementById(`mslot-${mIdx}-${sIdx}`);
+        if (slotEl) {
+          slotEl.classList.add('is-playhead');
+          const mCard = slotEl.closest('.mini-measure');
+          if (mCard) {
+            mCard.classList.add('is-current');
+            if (scrollIntoView) {
+              mCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+          }
+        }
+      }
+    }
+
+    const scorePlayer = new ScorePlayer();
+
+    document.getElementById('btn-summary-replay').addEventListener('click', () => {
+      closeSummaryModal();
+      scorePlayer.stop();
+      scorePlayer.setMode('rhythm');
+      scorePlayer.play();
+    });
+
+    /**
+     * ============================================================================
+     * 7. DUAL TEACHING SYSTEM SWITCHER, BILINGUAL UI APPLIER & SCORE STUDIO MODAL
+     * ============================================================================
+     */
+    let activeSystem = 'traditional';
+    const systemButtons = Array.from(document.querySelectorAll('.system-pill'));
+    const scoreSelectEl = document.getElementById('score-select');
+    const studioBackdrop = document.getElementById('studio-modal-backdrop');
+    const parseLogEl = document.getElementById('parse-log');
+    const pdfDropzone = document.getElementById('pdf-dropzone');
+    const pdfFileInput = document.getElementById('pdf-file-input');
+
+    let editingScore = null;
+
+    function refreshScoreDropdown(preferredId = null) {
+      const list = scoreLibrary.getScoresBySystem(activeSystem);
+      scoreSelectEl.innerHTML = '';
+
+      if (list.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = t('noScoresInSys');
+        scoreSelectEl.appendChild(opt);
+        scorePlayer.loadScore(null);
+        return;
+      }
+
+      list.forEach((sc) => {
+        const opt = document.createElement('option');
+        opt.value = sc.id;
+        const localTag = sc.source === 'local' ? t('localTag') : '';
+        opt.textContent = `${localTag}${getScoreDisplayTitle(sc)} (${sc.measures.length} ${t('barsUnit')} · ${sc.bpm} BPM)`;
+        scoreSelectEl.appendChild(opt);
+      });
+
+      const target =
+        (preferredId && list.find((s) => s.id === preferredId)) ||
+        (scorePlayer.score && list.find((s) => s.id === scorePlayer.score.id)) ||
+        list[0];
+
+      scoreSelectEl.value = target.id;
+      scorePlayer.loadScore(target);
+    }
+
+    function setActiveSystem(system, preferredScoreId = null) {
+      activeSystem = system === 'intuitive' ? 'intuitive' : 'traditional';
+      systemButtons.forEach((btn) => {
+        const isAct = btn.dataset.system === activeSystem;
+        btn.classList.toggle('is-active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      scorePlayer.stop();
+      refreshScoreDropdown(preferredScoreId);
+    }
+
+    systemButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.system !== activeSystem) {
+          setActiveSystem(btn.dataset.system);
+          showToast(t('switchSysToast', getSystemLabel(activeSystem)));
+        }
+      });
+    });
+
+    scoreSelectEl.addEventListener('change', () => {
+      const sc = scoreLibrary.getById(scoreSelectEl.value);
+      if (sc) scorePlayer.loadScore(sc);
+    });
+
+    function switchStudioTab(tabName) {
+      document.querySelectorAll('.studio-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
+      document.querySelectorAll('.studio-panel').forEach((p) => p.classList.toggle('is-active', p.id === `tab-${tabName}`));
+      if (tabName === 'library') renderLibraryLists();
+      if (tabName === 'editor' && !editingScore) {
+        openScoreInEditor(scorePlayer.score || scoreLibrary.getAllOfficial()[0]);
+      }
+    }
+
+    document.getElementById('btn-open-studio').addEventListener('click', () => {
+      scorePlayer.pause();
+      studioBackdrop.classList.add('is-open');
+      renderLibraryLists();
+    });
+
+    document.getElementById('btn-close-studio').addEventListener('click', () => {
+      studioBackdrop.classList.remove('is-open');
+    });
+
+    studioBackdrop.addEventListener('click', (e) => {
+      if (e.target === studioBackdrop) studioBackdrop.classList.remove('is-open');
+    });
+
+    document.querySelectorAll('.studio-tab').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => switchStudioTab(tabBtn.dataset.tab));
+    });
+
+    // Lazy-load PDF.js only when user uploads a PDF
+    function ensurePdfJsLoaded() {
+      return new Promise((resolve, reject) => {
+        if (window.pdfjsLib) {
+          resolve(window.pdfjsLib);
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        script.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            resolve(window.pdfjsLib);
+          } else {
+            reject(new Error('PDF.js 加载失败'));
+          }
+        };
+        script.onerror = () => reject(new Error('无法加载 PDF 解析组件，请检查网络或直接导入 JSON'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function parseHandpanTabPdf(file, onLog) {
+      onLog('正在按需加载矢量 PDF 解析器...');
+      const pdfjs = await ensurePdfJsLoaded();
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+
+      let title = file.name.replace(/\.pdf$/i, '').split('-')[0].trim() || '未命名手碟曲谱';
+      let editor = 'EZ Handpan';
+      let bpm = 85;
+      const allMeasures = [];
+      const inferredSlots = 6;
+
+      onLog(`已读取 PDF（共 ${pdfDoc.numPages} 页），正在解析速度、小节线与双轨坐标...`);
+
+      if (pdfDoc.numPages >= 1) {
+        const p1 = await pdfDoc.getPage(1);
+        const tc1 = await p1.getTextContent();
+        const strings1 = tc1.items.map((it) => it.str.trim()).filter(Boolean);
+        const edLine = strings1.find((s) => /edior|editor/i.test(s));
+        if (edLine) editor = edLine.replace(/edior|editor|[:：]/gi, '').trim() || editor;
+      }
+
+      const startPage = pdfDoc.numPages > 1 ? 2 : 1;
+
+      for (let pNum = startPage; pNum <= pdfDoc.numPages; pNum++) {
+        const page = await pdfDoc.getPage(pNum);
+        const viewport = page.getViewport({ scale: 1.0 });
+        const tc = await page.getTextContent();
+
+        const items = tc.items
+          .map((it) => {
+            const str = it.str.trim();
+            if (!str) return null;
+            return {
+              str,
+              x: it.transform[4],
+              y: viewport.height - it.transform[5],
+              h: Math.abs(it.transform[3]) || 10,
+            };
+          })
+          .filter(Boolean);
+
+        const bpmItem = items.find((it) => /^=\s*\d{2,3}$/.test(it.str) || /♩\s*=\s*\d{2,3}/.test(it.str));
+        if (bpmItem) {
+          const m = bpmItem.str.match(/\d{2,3}/);
+          if (m) bpm = Math.max(40, Math.min(180, parseInt(m[0], 10)));
+        }
+
+        const bodyItems = items.filter((it) => it.y > viewport.height * 0.08 && it.y < viewport.height * 0.92);
+        const noteTokens = bodyItems.filter((it) => /^[1-9D]$/.test(it.str) && it.h >= 9.5);
+        if (noteTokens.length === 0) continue;
+
+        noteTokens.sort((a, b) => a.y - b.y);
+        const systems = [];
+        for (const tok of noteTokens) {
+          const lastSys = systems[systems.length - 1];
+          if (!lastSys || Math.abs(tok.y - lastSys.avgY) > 48) {
+            systems.push({ tokens: [tok], avgY: tok.y });
+          } else {
+            lastSys.tokens.push(tok);
+            lastSys.avgY = lastSys.tokens.reduce((s, t) => s + t.y, 0) / lastSys.tokens.length;
+          }
+        }
+
+        systems.forEach((sys) => {
+          const ys = sys.tokens.map((t) => t.y);
+          const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+          const minX = Math.min(...sys.tokens.map((t) => t.x));
+          const maxX = Math.max(...sys.tokens.map((t) => t.x));
+          const spanX = Math.max(100, maxX - minX);
+
+          const estMeasures = spanX > viewport.width * 0.55 ? 8 : Math.max(1, Math.round((spanX / (viewport.width * 0.82)) * 8));
+          const mWidth = (viewport.width * 0.86) / 8;
+          const rowStartX = Math.max(20, minX - 10);
+
+          for (let m = 0; m < estMeasures; m++) {
+            const x0 = rowStartX + m * mWidth;
+            const x1 = x0 + mWidth;
+            const mTokens = sys.tokens.filter((t) => t.x >= x0 - 6 && t.x < x1 - 6);
+            const steps = Array.from({ length: inferredSlots }, () => ({ R: [], L: [] }));
+
+            mTokens.forEach((tok) => {
+              const rel = (tok.x - x0) / mWidth;
+              const slotIdx = Math.max(0, Math.min(inferredSlots - 1, Math.floor(rel * inferredSlots)));
+              const arr = tok.y <= midY ? steps[slotIdx].R : steps[slotIdx].L;
+              if (!arr.includes(tok.str)) arr.push(tok.str);
+            });
+
+            allMeasures.push({ num: allMeasures.length + 1, section: '', steps });
+          }
+        });
+      }
+
+      if (allMeasures.length === 0) {
+        throw new Error('未检测到矢量音符文本（可能是扫描图片版 PDF）。请上传矢量导出的 PDF，或在编辑器中手动录入。');
+      }
+
+      onLog(`识别完成：共 ${allMeasures.length} 小节，速度 ${bpm} BPM。已进入校对编辑器。`);
+      return normalizeScore({
+        id: 'local-' + Date.now(),
+        title,
+        editor,
+        system: activeSystem,
+        order: 30,
+        bpm,
+        beatsPerMeasure: 3,
+        slotsPerMeasure: inferredSlots,
+        measures: allMeasures,
+      }, 'local');
+    }
+
+    async function handlePdfUpload(file) {
+      if (!file) return;
+      parseLogEl.classList.add('is-visible');
+      parseLogEl.textContent = `开始读取文件：${file.name}\n`;
+      try {
+        const parsed = await parseHandpanTabPdf(file, (line) => {
+          parseLogEl.textContent += `${line}\n`;
+        });
+        openScoreInEditor(parsed);
+        switchStudioTab('editor');
+        showToast(t('toastPdfOk'));
+      } catch (err) {
+        parseLogEl.textContent += `Error: ${err.message}\n`;
+        showToast(t('toastPdfFail'));
+      }
+    }
+
+    pdfDropzone.addEventListener('click', () => pdfFileInput.click());
+    pdfFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handlePdfUpload(e.target.files[0]);
+      pdfFileInput.value = '';
+    });
+    pdfDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      pdfDropzone.classList.add('is-dragover');
+    });
+    pdfDropzone.addEventListener('dragleave', () => pdfDropzone.classList.remove('is-dragover'));
+    pdfDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      pdfDropzone.classList.remove('is-dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handlePdfUpload(e.dataTransfer.files[0]);
+    });
+
+    // Visual Editor
+    function openScoreInEditor(score, asCopy = false) {
+      editingScore = deepClone(score);
+      if (asCopy || editingScore.source !== 'local') {
+        editingScore.id = 'local-' + Date.now();
+        editingScore.source = 'local';
+      }
+      document.getElementById('ed-title').value = editingScore.title || '';
+      document.getElementById('ed-author').value = editingScore.editor || '';
+      document.getElementById('ed-system').value = editingScore.system || 'traditional';
+      document.getElementById('ed-order').value = editingScore.order || 30;
+      document.getElementById('ed-bpm').value = editingScore.bpm || 85;
+      document.getElementById('ed-slots').value = editingScore.slotsPerMeasure || 6;
+      renderEditorMeasures();
+    }
+
+    function syncEditorMetaToObject() {
+      if (!editingScore) return null;
+      editingScore.title = document.getElementById('ed-title').value.trim() || '未命名曲谱';
+      editingScore.editor = document.getElementById('ed-author').value.trim() || 'EZ Handpan';
+      editingScore.system = document.getElementById('ed-system').value === 'intuitive' ? 'intuitive' : 'traditional';
+      editingScore.order = Math.max(1, Math.min(999, parseInt(document.getElementById('ed-order').value, 10) || 30));
+      editingScore.bpm = Math.max(35, Math.min(180, parseInt(document.getElementById('ed-bpm').value, 10) || 85));
+      editingScore.slotsPerMeasure = Math.max(4, Math.min(16, parseInt(document.getElementById('ed-slots').value, 10) || 6));
+      editingScore.beatsPerMeasure = editingScore.slotsPerMeasure === 6 ? 3 : 4;
+      return editingScore;
+    }
+
+    function renderEditorMeasures() {
+      const container = document.getElementById('editor-measures');
+      container.innerHTML = '';
+      if (!editingScore) return;
+      const slots = editingScore.slotsPerMeasure || 6;
+
+      editingScore.measures.forEach((m, mIdx) => {
+        const card = document.createElement('div');
+        card.className = 'ed-measure-card';
+
+        const top = document.createElement('div');
+        top.className = 'ed-measure-top';
+        top.innerHTML = `<span>${t('edBarLabel', m.num)}</span>`;
+
+        const secInput = document.createElement('input');
+        secInput.className = 'ed-sec-input';
+        secInput.placeholder = t('edSectionPlaceholder');
+        secInput.value = m.section || '';
+        secInput.addEventListener('input', () => { m.section = secInput.value.trim(); });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'score-mini-btn';
+        delBtn.style.padding = '2px 7px';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => {
+          editingScore.measures.splice(mIdx, 1);
+          editingScore.measures.forEach((mm, idx) => { mm.num = idx + 1; });
+          renderEditorMeasures();
+        });
+
+        top.appendChild(secInput);
+        top.appendChild(delBtn);
+        card.appendChild(top);
+
+        ['R', 'L'].forEach((hand) => {
+          const row = document.createElement('div');
+          row.className = 'ed-slot-row';
+          row.style.gridTemplateColumns = `repeat(${slots}, 1fr)`;
+
+          for (let s = 0; s < slots; s++) {
+            if (!m.steps[s]) m.steps[s] = { R: [], L: [] };
+            const cell = document.createElement('input');
+            cell.className = `ed-cell ${hand === 'R' ? 'is-r' : 'is-l'}`;
+            cell.value = (m.steps[s][hand] || []).join('');
+            cell.placeholder = hand === 'R' ? t('edRightShort') : t('edLeftShort');
+            cell.addEventListener('input', () => {
+              const tokens = cell.value.toUpperCase().split('').filter((ch) => VALID_NOTE_IDS.has(ch));
+              m.steps[s][hand] = [...new Set(tokens)];
+              cell.value = m.steps[s][hand].join('');
+            });
+            row.appendChild(cell);
+          }
+          card.appendChild(row);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('btn-ed-add-measure').addEventListener('click', () => {
+      if (!editingScore) return;
+      syncEditorMetaToObject();
+      editingScore.measures.push(makeMeasure(editingScore.measures.length + 1, editingScore.slotsPerMeasure, []));
+      renderEditorMeasures();
+    });
+
+    document.getElementById('btn-ed-preview').addEventListener('click', () => {
+      const obj = syncEditorMetaToObject();
+      if (!obj || !obj.measures.length) return;
+      scorePlayer.loadScore(normalizeScore(obj, 'local'));
+      scorePlayer.setMode('listen');
+      scorePlayer.play();
+      showToast(t('toastPreviewing', obj.title));
+    });
+
+    document.getElementById('btn-ed-save-local').addEventListener('click', () => {
+      const obj = syncEditorMetaToObject();
+      if (!obj) return;
+      const saved = scoreLibrary.upsertLocal(obj);
+      setActiveSystem(saved.system, saved.id);
+      studioBackdrop.classList.remove('is-open');
+      showToast(t('toastSavedLocal', saved.title));
+    });
+
+    document.getElementById('btn-ed-download-json').addEventListener('click', () => {
+      const obj = syncEditorMetaToObject();
+      if (!obj) return;
+      const orderPrefix = String(obj.order).padStart(3, '0');
+      const safeTitle = obj.title.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '') || 'Score';
+      const filename = `${orderPrefix}_${safeTitle}.json`;
+
+      const exportPayload = {
+        id: `${obj.system}-${orderPrefix}-${safeTitle.toLowerCase()}`,
+        title: obj.title,
+        editor: obj.editor,
+        system: obj.system,
+        order: obj.order,
+        scale: 'D Kurd 10',
+        bpm: obj.bpm,
+        beatsPerMeasure: obj.beatsPerMeasure,
+        slotsPerMeasure: obj.slotsPerMeasure,
+        measures: obj.measures,
+      };
+
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      const folderHint = obj.system === 'intuitive' ? 'scores/intuitive/' : 'scores/traditional/';
+      showToast(t('toastDownloadedJson', filename, folderHint));
+    });
+
+    // Library Management Lists
+    function renderLibraryLists() {
+      const cloudListEl = document.getElementById('lib-cloud-list');
+      const localListEl = document.getElementById('lib-local-list');
+      cloudListEl.innerHTML = '';
+      localListEl.innerHTML = '';
+
+      scoreLibrary.getAllOfficial().forEach((sc) => {
+        const item = document.createElement('div');
+        item.className = 'lib-item';
+
+        const info = document.createElement('div');
+        info.className = 'lib-item-info';
+        info.innerHTML = `
+          <h5>
+            <span class="lib-tag">${String(sc.order).padStart(3, '0')}</span>
+            <span class="lib-tag">${getSystemLabel(sc.system)}</span>
+            <span>${getScoreDisplayTitle(sc)}</span>
+          </h5>
+          <p>${sc.editor} · ${sc.measures.length} ${t('barsUnit')} · ${sc.bpm} BPM</p>
+        `;
+
+        const acts = document.createElement('div');
+        acts.className = 'lib-item-actions';
+
+        const btnLoad = document.createElement('button');
+        btnLoad.type = 'button';
+        btnLoad.className = 'score-mini-btn is-active';
+        btnLoad.textContent = t('libLoad');
+        btnLoad.addEventListener('click', () => {
+          setActiveSystem(sc.system, sc.id);
+          studioBackdrop.classList.remove('is-open');
+          showToast(t('toastLoaded', getScoreDisplayTitle(sc)));
+        });
+
+        const btnCopy = document.createElement('button');
+        btnCopy.type = 'button';
+        btnCopy.className = 'score-mini-btn';
+        btnCopy.textContent = t('libCopyEdit');
+        btnCopy.addEventListener('click', () => {
+          openScoreInEditor(sc, true);
+          switchStudioTab('editor');
+        });
+
+        acts.appendChild(btnLoad);
+        acts.appendChild(btnCopy);
+        item.appendChild(info);
+        item.appendChild(acts);
+        cloudListEl.appendChild(item);
+      });
+
+      const locals = scoreLibrary.getAllLocal();
+      if (locals.length === 0) {
+        localListEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:8px 2px;">${t('libEmptyLocal')}</div>`;
+        return;
+      }
+
+      locals.forEach((sc) => {
+        const item = document.createElement('div');
+        item.className = 'lib-item';
+
+        const info = document.createElement('div');
+        info.className = 'lib-item-info';
+        info.innerHTML = `
+          <h5>
+            <span class="lib-tag is-local">${t('localBadge')}</span>
+            <span class="lib-tag">${String(sc.order).padStart(3, '0')}</span>
+            <span class="lib-tag">${getSystemLabel(sc.system)}</span>
+            <span>${getScoreDisplayTitle(sc)}</span>
+          </h5>
+          <p>${sc.editor} · ${sc.measures.length} ${t('barsUnit')} · ${sc.bpm} BPM</p>
+        `;
+
+        const acts = document.createElement('div');
+        acts.className = 'lib-item-actions';
+
+        const btnLoad = document.createElement('button');
+        btnLoad.type = 'button';
+        btnLoad.className = 'score-mini-btn is-active';
+        btnLoad.textContent = t('libLoad');
+        btnLoad.addEventListener('click', () => {
+          setActiveSystem(sc.system, sc.id);
+          studioBackdrop.classList.remove('is-open');
+          showToast(t('toastLoadedLocal', getScoreDisplayTitle(sc)));
+        });
+
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'score-mini-btn';
+        btnEdit.textContent = t('libEdit');
+        btnEdit.addEventListener('click', () => {
+          openScoreInEditor(sc, false);
+          switchStudioTab('editor');
+        });
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'score-mini-btn';
+        btnDel.textContent = t('libDelete');
+        btnDel.addEventListener('click', () => {
+          scoreLibrary.removeLocal(sc.id);
+          refreshScoreDropdown();
+          renderLibraryLists();
+          showToast(t('toastDeletedLocal', getScoreDisplayTitle(sc)));
+        });
+
+        acts.appendChild(btnLoad);
+        acts.appendChild(btnEdit);
+        acts.appendChild(btnDel);
+        item.appendChild(info);
+        item.appendChild(acts);
+        localListEl.appendChild(item);
+      });
+    }
+
+    document.getElementById('btn-lib-sync-cloud').addEventListener('click', async () => {
+      showToast(t('toastSyncing'));
+      const res = await scoreLibrary.syncCloudBundle(3500);
+      updateSyncBadge();
+      refreshScoreDropdown();
+      renderLibraryLists();
+      if (res.status === 'cloud') showToast(t('toastSyncOk', res.count));
+      else if (res.status === 'cache') showToast(t('toastSyncCache'));
+      else showToast(t('toastSyncBuiltin'));
+    });
+
+    const jsonFileInput = document.getElementById('json-file-input');
+    document.getElementById('btn-lib-import-json').addEventListener('click', () => jsonFileInput.click());
+    jsonFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        const arr = Array.isArray(data) ? data : (Array.isArray(data.scores) ? data.scores : [data]);
+        let lastSaved = null;
+        let count = 0;
+        arr.forEach((sc) => {
+          if (sc && Array.isArray(sc.measures)) {
+            if (!sc._filename) sc._filename = file.name;
+            lastSaved = scoreLibrary.upsertLocal(sc);
+            count++;
+          }
+        });
+        if (count > 0 && lastSaved) {
+          setActiveSystem(lastSaved.system, lastSaved.id);
+          renderLibraryLists();
+          showToast(t('toastImportOk', count));
+        } else {
+          showToast(t('toastImportEmpty'));
+        }
+      } catch (_) {
+        showToast(t('toastImportInvalid'));
+      }
+      jsonFileInput.value = '';
+    });
+
+    /**
+     * ============================================================================
+     * 8. BILINGUAL APPLICATION FUNCTION & 4-STAGE PRELOAD SEQUENCE
+     * ============================================================================
+     */
+    const preloadOverlay = document.getElementById('preload-overlay');
+    const preloadRingFg = document.getElementById('preload-ring-fg');
+    const preloadPercentNum = document.getElementById('preload-percent-num');
+    const preloadBarFill = document.getElementById('preload-bar-fill');
+    const preloadStatus = document.getElementById('preload-status');
+    const btnEnterApp = document.getElementById('btn-enter-app');
+    const btnRetryPreload = document.getElementById('btn-retry-preload');
+    const RING_CIRCUMFERENCE = 377;
+    let isPreloadComplete = false;
+
+    function applyLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'zh';
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
+      try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
+
+      // Preload language pills
+      document.querySelectorAll('.lang-pill').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.lang === currentLang);
+      });
+
+      // Preload texts
+      document.getElementById('preload-spec').textContent = t('preloadSpec');
+      btnRetryPreload.textContent = t('preloadRetry');
+      if (isPreloadComplete) {
+        btnEnterApp.textContent = t('preloadEnter');
+        preloadStatus.textContent = t('preloadReady', sampleBank.sampleRate);
+      } else {
+        btnEnterApp.textContent = t('preloadLoading');
+      }
+
+      // Header
+      document.getElementById('btn-open-studio').textContent = t('btnStudio');
+      document.getElementById('btn-header-lang').textContent = currentLang === 'en' ? '中文' : 'EN';
+      updateSyncBadge();
+
+      // Teaching Systems & Modes
+      systemButtons.forEach((btn) => {
+        btn.textContent = btn.dataset.system === 'intuitive' ? t('sysIntuitive') : t('sysTraditional');
+      });
+      scorePlayer.modeButtons.forEach((btn) => {
+        if (btn.dataset.mode === 'listen') btn.textContent = t('modeListen');
+        else if (btn.dataset.mode === 'wait') btn.textContent = t('modeWait');
+        else if (btn.dataset.mode === 'rhythm') btn.textContent = t('modeRhythm');
+      });
+
+      // Transport & Utility Bar
+      scorePlayer._updatePlayButtonLabel();
+      scorePlayer.btnStop.textContent = t('stopReset');
+      scorePlayer._updateLoopButtonUI();
+      scorePlayer.btnMetro.textContent = t('metro');
+      scorePlayer._updateStatusPill();
+      document.getElementById('label-hand-color').textContent = t('handColor');
+      textScale.textContent = btnScale.classList.contains('is-playing') ? t('scaleStop') : t('scaleDemo');
+      textArp.textContent = btnArp.classList.contains('is-playing') ? t('arpStop') : t('arpDemo');
+      document.getElementById('label-reverb').textContent = t('reverb');
+      document.getElementById('legend-rh').textContent = t('rh');
+      document.getElementById('legend-lh').textContent = t('lh');
+      document.getElementById('legend-keys').textContent = t('keysHint');
+
+      // Summary Modal
+      document.getElementById('summary-kicker').textContent = t('summaryKicker');
+      document.getElementById('summary-lbl-pure').textContent = t('summaryPure');
+      document.getElementById('summary-lbl-flow').textContent = t('summaryFlow');
+      document.getElementById('summary-lbl-combo').textContent = t('summaryMaxCombo');
+      document.getElementById('summary-lbl-miss').textContent = t('summaryMiss');
+      document.getElementById('btn-summary-replay').textContent = t('summaryReplay');
+      document.getElementById('btn-summary-close').textContent = t('summaryClose');
+
+      // Score Studio Modal
+      document.getElementById('studio-title').textContent = t('studioTitle');
+      document.getElementById('tab-btn-upload').textContent = t('tabUpload');
+      document.getElementById('tab-btn-editor').textContent = t('tabEditor');
+      document.getElementById('tab-btn-library').textContent = t('tabLibrary');
+      document.getElementById('pdf-drop-title').textContent = t('pdfDropTitle');
+      document.getElementById('pdf-drop-desc').innerHTML = t('pdfDropDesc');
+      document.getElementById('lbl-ed-title').textContent = t('edTitle');
+      document.getElementById('lbl-ed-author').textContent = t('edAuthor');
+      document.getElementById('lbl-ed-system').textContent = t('edSystem');
+      document.getElementById('opt-ed-trad').textContent = t('sysTraditional');
+      document.getElementById('opt-ed-intuit').textContent = t('sysIntuitive');
+      document.getElementById('lbl-ed-order').textContent = t('edOrder');
+      document.getElementById('lbl-ed-bpm').textContent = t('edBpm');
+      document.getElementById('lbl-ed-slots').textContent = t('edSlots');
+      document.getElementById('btn-ed-add-measure').textContent = t('edAddMeasure');
+      document.getElementById('btn-ed-preview').textContent = t('edPreview');
+      document.getElementById('btn-ed-save-local').textContent = t('edSaveLocal');
+      document.getElementById('btn-ed-download-json').textContent = t('edDownloadJson');
+      document.getElementById('btn-lib-sync-cloud').textContent = t('libSyncCloud');
+      document.getElementById('btn-lib-import-json').textContent = t('libImportJson');
+      document.getElementById('lib-title-cloud').textContent = t('libTitleCloud');
+      document.getElementById('lib-title-local').textContent = t('libTitleLocal');
+
+      if (isPreloadComplete) {
+        const curId = scorePlayer.score ? scorePlayer.score.id : null;
+        refreshScoreDropdown(curId);
+        renderLibraryLists();
+        if (editingScore) renderEditorMeasures();
+      }
+    }
+
+    document.querySelectorAll('.lang-pill').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
+
+    document.getElementById('btn-header-lang').addEventListener('click', () => {
+      applyLanguage(currentLang === 'en' ? 'zh' : 'en');
+    });
+
+    function updatePreloadProgress(pct, statusText) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      preloadPercentNum.textContent = `${clamped}%`;
+      preloadBarFill.style.width = `${clamped}%`;
+      preloadRingFg.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - clamped / 100)).toFixed(1);
+      if (statusText) preloadStatus.textContent = statusText;
+    }
+
+    async function runPreloadSequence() {
+      isPreloadComplete = false;
+      btnRetryPreload.style.display = 'none';
+      btnEnterApp.disabled = true;
+      btnEnterApp.classList.remove('is-ready');
+      btnEnterApp.textContent = t('preloadLoading');
+
+      try {
+        // Stage 1: Sync Cloud Score Bundle (3.5s timeout + cache + built-in fallback)
+        updatePreloadProgress(5, t('preloadStage1'));
+        await scoreLibrary.syncCloudBundle(3500);
+        updateSyncBadge();
+
+        // Stage 2: High-res Copper Handpan Surface Texture (Canvas -> DataURL)
+        updatePreloadProgress(14, t('preloadStage2'));
+        await new Promise((r) => setTimeout(r, 16));
+        handpanBgImg.src = generateHandpanDataUrl();
+        buildInteractiveOverlay();
+
+        // Stage 3: Native Hardware Sample Rate & 3.8s Stereo Hall Reverb IR
+        updatePreloadProgress(22, t('preloadStage3'));
+        const sr = await sampleBank.detectSampleRate();
+        await new Promise((r) => setTimeout(r, 16));
+        sampleBank.buildHallReverbIR(sr);
+
+        // Stage 4: Pre-render all 30 stereo note samples
+        await sampleBank.preRenderAllSamples((done, total, note, vIdx) => {
+          const pct = 26 + (done / total) * 72;
+          updatePreloadProgress(pct, t('preloadStage4', done, total, note.name, vIdx + 1));
+        });
+
+        if (sampleBank.buffers.size !== NOTES_CONFIG.length) {
+          throw new Error('Sample verification failed');
+        }
+
+        isPreloadComplete = true;
+        setActiveSystem('traditional');
+        updatePreloadProgress(100, t('preloadReady', sr));
+        btnEnterApp.disabled = false;
+        btnEnterApp.textContent = t('preloadEnter');
+        btnEnterApp.classList.add('is-ready');
+      } catch (err) {
+        console.error('Preload error:', err);
+        preloadStatus.textContent = t('preloadErr', err.message || err);
+        btnRetryPreload.style.display = 'inline-block';
+      }
+    }
+
+    btnEnterApp.addEventListener('click', async () => {
+      try {
+        await sampleBank.unlockLiveAudio();
+        preloadOverlay.classList.add('is-hidden');
+        showToast(t('welcomeToast'));
+      } catch (err) {
+        console.error('Audio unlock failed:', err);
+        preloadStatus.textContent = t('audioUnlockErr', err.message || err);
+      }
+    });
+
+    btnRetryPreload.addEventListener('click', () => runPreloadSequence());
+
+    applyLanguage(currentLang);
+    runPreloadSequence();
+  </script>
+</body>
+</html>
