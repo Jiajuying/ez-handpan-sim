@@ -1,0 +1,133 @@
+name: Bundle Scores and Deploy Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate scores/bundle.json
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const SYSTEMS = ['traditional', 'intuitive'];
+          const allScores = [];
+          const grouped = { traditional: [], intuitive: [] };
+
+          function parseFileName(fileName) {
+            const base = fileName.replace(/\.json$/i, '');
+            const match = base.match(/^(\d+)[\s._-]*(.*)$/);
+            if (match) {
+              return {
+                hasPrefix: true,
+                order: parseInt(match[1], 10),
+                cleanTitle: (match[2] || base).trim()
+              };
+            }
+            return {
+              hasPrefix: false,
+              order: 9999,
+              cleanTitle: base.trim()
+            };
+          }
+
+          for (const system of SYSTEMS) {
+            const dir = path.join('scores', system);
+            if (!fs.existsSync(dir)) continue;
+
+            const files = fs.readdirSync(dir)
+              .filter(f => f.toLowerCase().endsWith('.json') && !f.startsWith('.'))
+              .sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }));
+
+            for (const file of files) {
+              const fullPath = path.join(dir, file);
+              const raw = fs.readFileSync(fullPath, 'utf8');
+              let parsed;
+              try {
+                parsed = JSON.parse(raw);
+              } catch (err) {
+                console.error(`Invalid JSON in ${fullPath}:`, err.message);
+                process.exit(1);
+              }
+
+              const meta = parseFileName(file);
+              const order = meta.hasPrefix
+                ? meta.order
+                : (typeof parsed.order === 'number' ? parsed.order : (typeof parsed.sortOrder === 'number' ? parsed.sortOrder : 9999));
+
+              const entry = {
+                ...parsed,
+                id: parsed.id || `${system}-${file.replace(/\.json$/i, '')}`,
+                title: parsed.title || meta.cleanTitle,
+                system,
+                order,
+                sortOrder: order,
+                fileName: file,
+                source: 'cloud'
+              };
+              if ('track' in parsed) entry.track = system;
+              if ('category' in parsed) entry.category = system;
+
+              grouped[system].push(entry);
+              allScores.push(entry);
+            }
+
+            grouped[system].sort((a, b) =>
+              (a.order - b.order) || a.fileName.localeCompare(b.fileName, 'zh-CN', { numeric: true })
+            );
+          }
+
+          allScores.sort((a, b) =>
+            (a.order - b.order) || a.fileName.localeCompare(b.fileName, 'zh-CN', { numeric: true })
+          );
+
+          fs.mkdirSync('scores', { recursive: true });
+          const bundle = {
+            version: 1,
+            updatedAt: new Date().toISOString(),
+            count: allScores.length,
+            scores: allScores,
+            traditional: grouped.traditional,
+            intuitive: grouped.intuitive
+          };
+
+          fs.writeFileSync(
+            path.join('scores', 'bundle.json'),
+            JSON.stringify(bundle, null, 2),
+            'utf8'
+          );
+
+          console.log(`Bundled ${allScores.length} scores (traditional: ${grouped.traditional.length}, intuitive: ${grouped.intuitive.length})`);
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
