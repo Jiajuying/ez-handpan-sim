@@ -871,6 +871,35 @@
       margin-bottom: 2px;
     }
 
+    .mini-measure-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-measure-meter {
+      font-size: 9px;
+      font-weight: 600;
+      padding: 0.5px 4px;
+      border-radius: 4px;
+      background: rgba(216, 179, 117, 0.18);
+      color: var(--gold-bright);
+      border: 1px solid rgba(216, 179, 117, 0.32);
+      line-height: 1.25;
+    }
+
+    .mini-measure-tempo {
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 0.5px 4px;
+      border-radius: 4px;
+      background: rgba(120, 210, 255, 0.14);
+      color: #a8e4ff;
+      border: 1px solid rgba(120, 210, 255, 0.32);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
     .mini-measure-sec {
       color: var(--gold-bright);
       font-weight: 500;
@@ -1152,7 +1181,7 @@
 
     .editor-measures {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
       gap: 9px;
     }
 
@@ -1169,9 +1198,36 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 4px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       font-size: 11px;
       color: var(--gold-bright);
+    }
+
+    .ed-measure-meter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .ed-meter-input {
+      width: 44px;
+      font-size: 10px;
+      padding: 1.5px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(216, 179, 117, 0.26);
+      background: rgba(0, 0, 0, 0.34);
+      color: var(--gold-bright);
+      text-align: center;
+      outline: none;
+    }
+
+    .ed-meter-input.is-ts {
+      width: 46px;
+      font-weight: 600;
     }
 
     .ed-measure-head-left {
@@ -1699,7 +1755,7 @@
         <section id="tab-upload" class="studio-panel is-active">
           <div id="json-dropzone" class="upload-dropzone">
             <h4 id="json-drop-title">点击或拖入 JSON 歌谱文件（支持单曲或 bundle.json）</h4>
-            <p id="json-drop-desc">100% 本地离线解析，自动兼容 right/left、r/l、steps 格式与数字前缀排序号。<br />解析完成后自动进入「校对修改」，支持随时增删小节并重新下载标准 JSON。</p>
+            <p id="json-drop-desc">100% 本地离线解析，自动兼容 right/left、r/l、steps 格式、逐小节变拍（timeSignature / beats / slots）及中途变速渐慢（bpm / bpmEnd / rit）。<br />解析完成后自动进入「校对修改」，支持随时增删小节、变拍与调速并重新下载标准 JSON。</p>
             <input id="json-upload-input" type="file" accept="application/json,.json" style="display:none" />
           </div>
 
@@ -1755,12 +1811,12 @@
               <input id="ed-bpm" class="field-input" type="number" min="35" max="180" value="85" />
             </div>
             <div class="field-group">
-              <label id="lbl-ed-beats" for="ed-beats">每小节拍数</label>
-              <input id="ed-beats" class="field-input" type="number" min="2" max="12" value="4" />
+              <label id="lbl-ed-beats" for="ed-beats">默认拍数</label>
+              <input id="ed-beats" class="field-input" type="number" min="1" max="16" step="0.5" value="4" />
             </div>
             <div class="field-group">
-              <label id="lbl-ed-slots" for="ed-slots">每小节格数</label>
-              <input id="ed-slots" class="field-input" type="number" min="4" max="16" value="8" />
+              <label id="lbl-ed-slots" for="ed-slots">默认格数</label>
+              <input id="ed-slots" class="field-input" type="number" min="1" max="32" value="8" />
             </div>
           </div>
           <div class="editor-actions">
@@ -1905,7 +1961,7 @@
         tabEditor: '校对修改',
         tabLibrary: '谱库管理',
         jsonDropTitle: '点击或拖入 JSON 歌谱文件（支持单曲或 bundle.json）',
-        jsonDropDesc: '100% 本地离线解析，自动兼容 right/left、r/l、steps 格式与数字前缀排序号。<br />解析完成后自动进入「校对修改」，支持随时增删小节并重新下载标准 JSON。',
+        jsonDropDesc: '100% 本地离线解析，自动兼容 right/left、r/l、steps 格式、逐小节变拍（timeSignature / beats / slots）及中途变速渐慢（bpm / bpmEnd / rit）。<br />解析完成后自动进入「校对修改」，支持随时增删小节、变拍与调速并重新下载标准 JSON。',
         lblJsonPaste: '或直接粘贴 AI 生成的歌谱 JSON 文本：',
         btnParsePaste: '解析并进入校对',
         btnFormatPaste: '格式化',
@@ -1918,8 +1974,8 @@
         edSystem: '所属教学体系',
         edOrder: '排序号前缀 (如 020)',
         edBpm: '速度 (BPM)',
-        edBeats: '每小节拍数',
-        edSlots: '每小节格数',
+        edBeats: '默认拍数',
+        edSlots: '默认格数',
         edAddMeasure: '+ 末尾加小节',
         edNewBlank: '新建空白谱',
         edPreview: '▶ 应用试听',
@@ -1927,6 +1983,11 @@
         edDownloadJson: '下载标准 JSON',
         edBarLabel: (n) => `#${n}`,
         edSectionPlaceholder: '乐句标记',
+        edBarMeter: '拍号',
+        edBarBeats: '拍',
+        edBarSlots: '格',
+        edBarBpm: 'BPM',
+        edBarEndBpmPh: '末速',
         edInsertBefore: '+前插',
         edInsertAfter: '+后插',
         edDup: '复制',
@@ -2027,7 +2088,7 @@
         tabEditor: 'Score Editor',
         tabLibrary: 'Library',
         jsonDropTitle: 'Click or Drop a JSON Score File (Single or bundle.json)',
-        jsonDropDesc: '100% offline local parser supporting right/left, r/l, steps & numeric filename prefixes.<br />Automatically opens in Score Editor where you can insert/delete bars and re-export.',
+        jsonDropDesc: '100% offline local parser supporting right/left, r/l, steps, per-measure meter changes (timeSignature / beats / slots) & tempo/rit. changes (bpm / bpmEnd / rit).<br />Automatically opens in Score Editor where you can adjust meters, tempo ramps, bars and re-export.',
         lblJsonPaste: 'Or paste AI-generated score JSON directly:',
         btnParsePaste: 'Parse & Edit',
         btnFormatPaste: 'Format',
@@ -2040,8 +2101,8 @@
         edSystem: 'Teaching System',
         edOrder: 'Sort Order (e.g. 020)',
         edBpm: 'Tempo (BPM)',
-        edBeats: 'Beats / Bar',
-        edSlots: 'Steps / Bar',
+        edBeats: 'Default Beats',
+        edSlots: 'Default Steps',
         edAddMeasure: '+ Add Bar',
         edNewBlank: 'New Blank',
         edPreview: '▶ Apply & Preview',
@@ -2049,6 +2110,11 @@
         edDownloadJson: 'Download JSON',
         edBarLabel: (n) => `#${n}`,
         edSectionPlaceholder: 'Section',
+        edBarMeter: 'Meter',
+        edBarBeats: 'B',
+        edBarSlots: 'S',
+        edBarBpm: 'BPM',
+        edBarEndBpmPh: 'End',
         edInsertBefore: '+Before',
         edInsertAfter: '+After',
         edDup: 'Dup',
@@ -2708,7 +2774,7 @@
 
     /**
      * ============================================================================
-     * 4. BUILT-IN STARTER SCORES, CLOUD BUNDLE SYNC & LOCAL SCORE ISOLATION
+     * 4. BUILT-IN STARTER SCORES, MULTI-METER NORMALIZATION & CLOUD/LOCAL LIBRARY
      * ============================================================================
      */
     const CLOUD_BUNDLE_URL = './scores/bundle.json';
@@ -2719,14 +2785,146 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
-    function makeMeasure(num, slotsCount, entries = [], section = '') {
-      const steps = Array.from({ length: slotsCount }, () => ({ R: [], L: [] }));
+    /**
+     * Parse time signature notations such as "4/4", "3/4", "6/8", "7/8", "2/4", "5/4",
+     * { numerator: 3, denominator: 4 }, or [3, 4].
+     * Returns quarter-note equivalent beats (`quarterBeats = numerator * (4 / denominator)`).
+     */
+    function parseTimeSignature(rawTs) {
+      if (!rawTs) return null;
+      let num = NaN;
+      let den = NaN;
+
+      if (typeof rawTs === 'string') {
+        const cleaned = rawTs.trim();
+        if (cleaned === 'C' || cleaned === 'c') {
+          num = 4; den = 4;
+        } else if (cleaned === 'C|' || cleaned === 'cut') {
+          num = 2; den = 2;
+        } else {
+          const match = cleaned.match(/^(\d+)\s*\/\s*(\d+)$/);
+          if (match) {
+            num = parseInt(match[1], 10);
+            den = parseInt(match[2], 10);
+          }
+        }
+      } else if (Array.isArray(rawTs) && rawTs.length >= 2) {
+        num = parseInt(rawTs[0], 10);
+        den = parseInt(rawTs[1], 10);
+      } else if (typeof rawTs === 'object') {
+        num = parseInt(rawTs.numerator ?? rawTs.num ?? rawTs.top ?? rawTs.beats, 10);
+        den = parseInt(rawTs.denominator ?? rawTs.den ?? rawTs.bottom ?? rawTs.beatType, 10);
+      }
+
+      if (!Number.isFinite(num) || !Number.isFinite(den) || num < 1 || num > 32 || ![1, 2, 4, 8, 16, 32].includes(den)) {
+        return null;
+      }
+      return {
+        numerator: num,
+        denominator: den,
+        label: `${num}/${den}`,
+        quarterBeats: num * (4 / den),
+      };
+    }
+
+    /**
+     * Format a clean time signature label (e.g., 3 -> "3/4", 3.5 -> "7/8", 2.5 -> "5/8").
+     */
+    function formatTimeSignature(beats, explicitLabel = null) {
+      const parsed = parseTimeSignature(explicitLabel);
+      if (parsed) return parsed.label;
+      const b = Number(beats);
+      if (!Number.isFinite(b) || b <= 0) return '4/4';
+      const roundedInt = Math.round(b);
+      if (Math.abs(b - roundedInt) < 0.001) return `${roundedInt}/4`;
+      const eighths = Math.round(b * 2);
+      if (Math.abs(b * 2 - eighths) < 0.001) return `${eighths}/8`;
+      const sixteenths = Math.round(b * 4);
+      if (Math.abs(b * 4 - sixteenths) < 0.001) return `${sixteenths}/16`;
+      return `${Number(b.toFixed(2))}/4`;
+    }
+
+    function clampBeats(val, fallback = 4) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return fallback;
+      return Math.max(0.5, Math.min(16, Math.round(n * 100) / 100));
+    }
+
+    function clampSlots(val, fallback = 8) {
+      const n = parseInt(val, 10);
+      if (!Number.isFinite(n) || n < 1) return fallback;
+      return Math.max(1, Math.min(32, n));
+    }
+
+    function clampBpm(val, fallback = 85) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return fallback;
+      return Math.max(30, Math.min(240, Math.round(n * 10) / 10));
+    }
+
+    function getRawMeasureSlotLength(m) {
+      if (!m || typeof m !== 'object') return 0;
+      const lengths = [];
+      if (Array.isArray(m.steps)) lengths.push(m.steps.length);
+      if (Array.isArray(m.right)) lengths.push(m.right.length);
+      if (Array.isArray(m.left)) lengths.push(m.left.length);
+      if (Array.isArray(m.r)) lengths.push(m.r.length);
+      if (Array.isArray(m.l)) lengths.push(m.l.length);
+      return lengths.length > 0 ? Math.max(...lengths) : 0;
+    }
+
+    /**
+     * Exact closed-form time integral for a measure with optional linear tempo ramp (ritardando / accelerando).
+     * Guarantees smooth, drift-free timing across slots, metronome beats, and bar boundaries.
+     */
+    function computeMeasureStepTimings(beats, slots, bpmStart, bpmEnd = bpmStart) {
+      const b0 = clampBpm(bpmStart, 85);
+      const b1 = clampBpm(bpmEnd !== undefined && bpmEnd !== null ? bpmEnd : b0, b0);
+      const safeBeats = clampBeats(beats, 4);
+      const safeSlots = clampSlots(slots, 8);
+
+      const timeAtFraction = (u) => {
+        const cu = Math.max(0, Math.min(1, u));
+        if (Math.abs(b1 - b0) < 0.01) {
+          return (60 / b0) * safeBeats * cu;
+        }
+        const bAtU = b0 + (b1 - b0) * cu;
+        return ((60 * safeBeats) / (b1 - b0)) * Math.log(bAtU / b0);
+      };
+
+      const slotStartOffsets = [];
+      const slotDurations = [];
+      for (let s = 0; s < safeSlots; s++) {
+        const t0 = timeAtFraction(s / safeSlots);
+        const t1 = timeAtFraction((s + 1) / safeSlots);
+        slotStartOffsets.push(t0);
+        slotDurations.push(Math.max(0.01, t1 - t0));
+      }
+      const durationSec = timeAtFraction(1);
+      return { durationSec, slotStartOffsets, slotDurations, timeAtFraction };
+    }
+
+    function makeMeasure(num, slotsCount, entries = [], section = '', opts = {}) {
+      const slots = clampSlots(slotsCount, 6);
+      const steps = Array.from({ length: slots }, () => ({ R: [], L: [] }));
       (entries || []).forEach(([slot, rNote, lNote]) => {
-        if (slot < 0 || slot >= slotsCount) return;
+        if (slot < 0 || slot >= slots) return;
         if (rNote) steps[slot].R.push(String(rNote).toUpperCase());
         if (lNote) steps[slot].L.push(String(lNote).toUpperCase());
       });
-      return { num, section, steps };
+      const m = { num, section, steps };
+      if (opts && typeof opts === 'object') {
+        if (opts.beats !== undefined || opts.beatsPerMeasure !== undefined) {
+          m.beatsPerMeasure = clampBeats(opts.beats ?? opts.beatsPerMeasure, 4);
+          m.beats = m.beatsPerMeasure;
+        }
+        if (opts.timeSignature) m.timeSignature = opts.timeSignature;
+        if (opts.bpm !== undefined) m.bpm = clampBpm(opts.bpm, 85);
+        if (opts.bpmEnd !== undefined) m.bpmEnd = clampBpm(opts.bpmEnd, m.bpm || 85);
+      }
+      m.slotsPerMeasure = slots;
+      m.slots = slots;
+      return m;
     }
 
     function parseOrderAndTitle(rawTitle, filename = '', fallbackOrder = 999) {
@@ -2771,6 +2969,10 @@
       return [...new Set(str.split('').filter((ch) => VALID_NOTE_IDS.has(ch)))];
     }
 
+    /**
+     * Normalize a score while preserving per-measure time signatures, beats, slot counts,
+     * and per-measure tempo changes / ritardando / accelerando (bpm, bpmEnd, rit, accel, a tempo).
+     */
     function normalizeScore(raw, source = 'builtin') {
       const rawOrder = raw.order !== undefined ? raw.order : raw.sortOrder;
       const { order: parsedOrder, cleanTitle } = parseOrderAndTitle(
@@ -2781,44 +2983,200 @@
       const rawSys = raw.system || raw.track || raw.category || 'traditional';
       const system = rawSys === 'intuitive' ? 'intuitive' : 'traditional';
 
-      // Infer slotsPerMeasure from stepsPerMeasure / slotsPerMeasure / first measure array length
-      let inferredSlots = parseInt(raw.stepsPerMeasure || raw.slotsPerMeasure, 10);
-      if (!inferredSlots && Array.isArray(raw.measures) && raw.measures.length > 0) {
-        const m0 = raw.measures[0];
-        if (Array.isArray(m0.steps) && m0.steps.length > 0) inferredSlots = m0.steps.length;
-        else if (Array.isArray(m0.right) && m0.right.length > 0) inferredSlots = m0.right.length;
-        else if (Array.isArray(m0.left) && m0.left.length > 0) inferredSlots = m0.left.length;
-        else if (Array.isArray(m0.r) && m0.r.length > 0) inferredSlots = m0.r.length;
-        else if (Array.isArray(m0.l) && m0.l.length > 0) inferredSlots = m0.l.length;
-      }
-      const slotsPerMeasure = Math.max(4, Math.min(16, inferredSlots || 6));
-      const beatsPerMeasure = Math.max(2, Math.min(12, parseInt(raw.beatsPerMeasure, 10) || (slotsPerMeasure === 6 ? 3 : 4)));
-      const bpm = Math.max(35, Math.min(180, parseInt(raw.bpm, 10) || 85));
+      const rawMeasures = Array.isArray(raw.measures) ? raw.measures : [];
+      const topTs = parseTimeSignature(raw.timeSignature || raw.meter);
+      const explicitTopBeats = raw.beatsPerMeasure !== undefined ? raw.beatsPerMeasure : raw.beats;
+      const explicitTopSlots = raw.stepsPerMeasure !== undefined
+        ? raw.stepsPerMeasure
+        : (raw.slotsPerMeasure !== undefined ? raw.slotsPerMeasure : raw.slots);
 
-      const measures = Array.isArray(raw.measures)
-        ? raw.measures.map((m, idx) => {
-            const hasSteps = Array.isArray(m.steps);
-            const rArr = Array.isArray(m.right) ? m.right : (Array.isArray(m.r) ? m.r : null);
-            const lArr = Array.isArray(m.left) ? m.left : (Array.isArray(m.l) ? m.l : null);
+      // Infer default slotsPerMeasure from explicit header or most frequent measure length
+      let inferredSlots = parseInt(explicitTopSlots, 10);
+      if (!Number.isFinite(inferredSlots) || inferredSlots < 1) {
+        const lenFreq = new Map();
+        rawMeasures.forEach((m) => {
+          const l = getRawMeasureSlotLength(m);
+          if (l > 0) lenFreq.set(l, (lenFreq.get(l) || 0) + 1);
+        });
+        if (lenFreq.size > 0) {
+          let bestLen = 0;
+          let bestCount = -1;
+          lenFreq.forEach((cnt, len) => {
+            if (cnt > bestCount) {
+              bestCount = cnt;
+              bestLen = len;
+            }
+          });
+          inferredSlots = bestLen;
+        } else if (topTs) {
+          inferredSlots = topTs.denominator === 8 ? topTs.numerator : Math.max(2, Math.round(topTs.quarterBeats * 2));
+        }
+      }
+      const slotsPerMeasure = clampSlots(inferredSlots, 6);
+
+      // Infer default beatsPerMeasure (supporting explicit beats, timeSignature, or standard 2-slots/beat fallback)
+      let inferredBeats;
+      if (explicitTopBeats !== undefined && Number.isFinite(Number(explicitTopBeats)) && Number(explicitTopBeats) > 0) {
+        inferredBeats = clampBeats(explicitTopBeats, 4);
+      } else if (topTs) {
+        inferredBeats = clampBeats(topTs.quarterBeats, 4);
+      } else {
+        inferredBeats = slotsPerMeasure === 6 ? 3 : (slotsPerMeasure % 2 === 0 && slotsPerMeasure <= 12 ? slotsPerMeasure / 2 : 4);
+        if (slotsPerMeasure === 4) inferredBeats = 4; // preserve legacy 4-slot 4/4 scores like Breathing Scale
+      }
+      const beatsPerMeasure = clampBeats(inferredBeats, 4);
+      const defaultTsLabel = formatTimeSignature(beatsPerMeasure, topTs ? topTs.label : null);
+      const bpm = clampBpm(raw.bpm !== undefined ? raw.bpm : raw.tempo, 85);
+
+      // Beat unit scaling: normally 1.0 (quarter note = BPM). If top-level has e.g. "6/8" with beatsPerMeasure = 6,
+      // then beatUnitScale = 2.0 so subsequent timeSignature changes maintain exact pulse continuity.
+      const beatUnitScale = (topTs && explicitTopBeats !== undefined && Number(explicitTopBeats) > 0)
+        ? (beatsPerMeasure / topTs.quarterBeats)
+        : 1.0;
+
+      // Base subdivision density (slots per beat) used to preserve pulse when a measure changes length
+      const baseSlotsPerBeat = slotsPerMeasure / beatsPerMeasure;
+
+      let stickyBeats = beatsPerMeasure;
+      let stickySlots = slotsPerMeasure;
+      let stickyTs = defaultTsLabel;
+      let stickyBpm = bpm;
+
+      const measures = rawMeasures.map((m, idx) => {
+        const hasSteps = Array.isArray(m.steps);
+        const rArr = Array.isArray(m.right) ? m.right : (Array.isArray(m.r) ? m.r : null);
+        const lArr = Array.isArray(m.left) ? m.left : (Array.isArray(m.l) ? m.l : null);
+        const rawLen = getRawMeasureSlotLength(m);
+
+        const mTs = parseTimeSignature(m.timeSignature || m.meter);
+        const rawMBeats = m.beatsPerMeasure !== undefined ? m.beatsPerMeasure : m.beats;
+        const hasExplicitBeats = rawMBeats !== undefined && rawMBeats !== null && rawMBeats !== '' && Number.isFinite(Number(rawMBeats)) && Number(rawMBeats) > 0;
+        const rawMSlots = m.stepsPerMeasure !== undefined ? m.stepsPerMeasure : (m.slotsPerMeasure !== undefined ? m.slotsPerMeasure : m.slots);
+        const hasExplicitSlots = rawMSlots !== undefined && rawMSlots !== null && rawMSlots !== '' && Number.isFinite(Number(rawMSlots)) && parseInt(rawMSlots, 10) > 0;
+
+        // Per-measure tempo, ritardando, accelerando, and "a tempo" support
+        const tempoTag = String(m.tempoChange || m.tempoMarking || m.tempoText || '').trim();
+        const isATempo = /a\s*tempo/i.test(tempoTag);
+        const rawMBpm = m.bpm !== undefined ? m.bpm : m.tempo;
+        const hasExplicitBpm = rawMBpm !== undefined && rawMBpm !== null && rawMBpm !== '' && Number.isFinite(Number(rawMBpm)) && Number(rawMBpm) > 0;
+        const rawMBpmEnd = m.bpmEnd !== undefined ? m.bpmEnd : (m.endBpm !== undefined ? m.endBpm : m.targetBpm);
+        const hasExplicitBpmEnd = rawMBpmEnd !== undefined && rawMBpmEnd !== null && rawMBpmEnd !== '' && Number.isFinite(Number(rawMBpmEnd)) && Number(rawMBpmEnd) > 0;
+
+        const mBpm = hasExplicitBpm
+          ? clampBpm(rawMBpm, stickyBpm)
+          : (isATempo ? bpm : stickyBpm);
+
+        let mBpmEnd = mBpm;
+        if (hasExplicitBpmEnd) {
+          mBpmEnd = clampBpm(rawMBpmEnd, mBpm);
+        } else {
+          const ritVal = m.rit !== undefined ? m.rit : (m.ritardando !== undefined ? m.ritardando : (m.rall !== undefined ? m.rall : m.rallentando));
+          const accelVal = m.accel !== undefined ? m.accel : m.accelerando;
+          if (ritVal !== undefined && ritVal !== null && ritVal !== false && ritVal !== '') {
+            const numRit = Number(ritVal);
+            if (typeof ritVal === 'number' || (typeof ritVal === 'string' && Number.isFinite(numRit) && ritVal.trim() !== '')) {
+              mBpmEnd = (numRit > 0 && numRit < 1) ? clampBpm(mBpm * numRit, mBpm) : clampBpm(numRit, mBpm);
+            } else {
+              mBpmEnd = clampBpm(mBpm * 0.72, mBpm);
+            }
+          } else if (accelVal !== undefined && accelVal !== null && accelVal !== false && accelVal !== '') {
+            const numAcc = Number(accelVal);
+            if (typeof accelVal === 'number' || (typeof accelVal === 'string' && Number.isFinite(numAcc) && accelVal.trim() !== '')) {
+              mBpmEnd = (numAcc > 1 && numAcc < 3) ? clampBpm(mBpm * numAcc, mBpm) : clampBpm(numAcc, mBpm);
+            } else {
+              mBpmEnd = clampBpm(mBpm * 1.25, mBpm);
+            }
+          } else if (/rit|rall/i.test(tempoTag)) {
+            mBpmEnd = clampBpm(mBpm * 0.72, mBpm);
+          } else if (/accel/i.test(tempoTag)) {
+            mBpmEnd = clampBpm(mBpm * 1.25, mBpm);
+          }
+        }
+
+        let mBeats = stickyBeats;
+        let mSlots = stickySlots;
+        let mTsLabel = stickyTs;
+
+        if (hasExplicitBeats) {
+          mBeats = clampBeats(rawMBeats, stickyBeats);
+          if (hasExplicitSlots) {
+            mSlots = clampSlots(rawMSlots, stickySlots);
+          } else if (rawLen > 0) {
+            mSlots = clampSlots(rawLen, stickySlots);
+          } else {
+            mSlots = clampSlots(Math.round(mBeats * baseSlotsPerBeat), stickySlots);
+          }
+          mTsLabel = formatTimeSignature(mBeats, mTs ? mTs.label : null);
+        } else if (mTs) {
+          mBeats = clampBeats(mTs.quarterBeats * beatUnitScale, stickyBeats);
+          if (hasExplicitSlots) {
+            mSlots = clampSlots(rawMSlots, stickySlots);
+          } else if (rawLen > 0) {
+            mSlots = clampSlots(rawLen, stickySlots);
+          } else if (mTs.denominator === 8) {
+            // In 8th-note meters (6/8, 7/8, 5/8), default to numerator slots (or 2x if 16th base grid)
+            const mult = baseSlotsPerBeat >= 3.5 ? 2 : 1;
+            mSlots = clampSlots(mTs.numerator * mult, stickySlots);
+          } else {
+            mSlots = clampSlots(Math.round(mBeats * baseSlotsPerBeat), stickySlots);
+          }
+          mTsLabel = mTs.label;
+        } else {
+          // Neither explicit beats nor timeSignature on this bar
+          const targetSlots = hasExplicitSlots ? clampSlots(rawMSlots, stickySlots) : (rawLen > 0 ? clampSlots(rawLen, stickySlots) : stickySlots);
+          if (targetSlots !== stickySlots) {
+            mSlots = targetSlots;
+            if (targetSlots === slotsPerMeasure) {
+              // Returned to song's default bar slot count -> restore default meter
+              mBeats = beatsPerMeasure;
+              mTsLabel = defaultTsLabel;
+            } else if (targetSlots === stickySlots * 2 && stickyBeats >= 3) {
+              // Exact doubling on a 3+ beat bar (e.g. 4/4 8->16 or 3/4 6->12) = finer subdivision, keep same beats
+              mBeats = stickyBeats;
+              mTsLabel = stickyTs;
+            } else {
+              // Different slot count -> preserve exact rhythmic pulse (baseSlotsPerBeat)
+              mBeats = clampBeats(targetSlots / baseSlotsPerBeat, stickyBeats);
+              mTsLabel = formatTimeSignature(mBeats);
+            }
+          } else {
+            mSlots = stickySlots;
+            mBeats = stickyBeats;
+            mTsLabel = stickyTs;
+          }
+        }
+
+        // Update sticky meter & tempo (carry ending tempo after rit./accel. into subsequent bars)
+        stickyBeats = mBeats;
+        stickySlots = mSlots;
+        stickyTs = mTsLabel;
+        stickyBpm = mBpmEnd;
+
+        return {
+          num: m.num || idx + 1,
+          section: m.section || '',
+          beats: mBeats,
+          beatsPerMeasure: mBeats,
+          slots: mSlots,
+          slotsPerMeasure: mSlots,
+          timeSignature: mTsLabel,
+          bpm: mBpm,
+          bpmEnd: mBpmEnd,
+          steps: Array.from({ length: mSlots }, (_, sIdx) => {
+            if (hasSteps) {
+              const st = m.steps[sIdx] || { R: [], L: [] };
+              return {
+                R: parseNoteTokens(st.R !== undefined ? st.R : st.r),
+                L: parseNoteTokens(st.L !== undefined ? st.L : st.l),
+              };
+            }
             return {
-              num: m.num || idx + 1,
-              section: m.section || '',
-              steps: Array.from({ length: slotsPerMeasure }, (_, sIdx) => {
-                if (hasSteps) {
-                  const st = m.steps[sIdx] || { R: [], L: [] };
-                  return {
-                    R: parseNoteTokens(st.R !== undefined ? st.R : st.r),
-                    L: parseNoteTokens(st.L !== undefined ? st.L : st.l),
-                  };
-                }
-                return {
-                  R: rArr ? parseNoteTokens(rArr[sIdx]) : [],
-                  L: lArr ? parseNoteTokens(lArr[sIdx]) : [],
-                };
-              }),
+              R: rArr ? parseNoteTokens(rArr[sIdx]) : [],
+              L: lArr ? parseNoteTokens(lArr[sIdx]) : [],
             };
-          })
-        : [];
+          }),
+        };
+      });
 
       return {
         id: raw.id || `${source}-${system}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -2830,6 +3188,7 @@
         order: parsedOrder,
         scale: raw.scale || 'D Kurd 10',
         bpm,
+        timeSignature: defaultTsLabel,
         beatsPerMeasure,
         slotsPerMeasure,
         source, // 'cloud' | 'builtin' | 'local'
@@ -3331,7 +3690,6 @@
         setTimeout(cleanup, 1100);
       }
 
-      const handTag = handHint === 'R' ? ' · 右手' : handHint === 'L' ? ' · 左手' : '';
       sampleIndicator.textContent = t('sampleTag', note.name, variationIndex + 1, handHint);
       sampleIndicator.classList.add('is-visible');
       if (indicatorTimer) clearTimeout(indicatorTimer);
@@ -3434,7 +3792,7 @@
 
     /**
      * ============================================================================
-     * 6. UNIFIED SCORE PLAYER & GUIDED PRACTICE ENGINE
+     * 6. UNIFIED SCORE PLAYER & GUIDED PRACTICE ENGINE (MULTI-METER TIMELINE)
      * ============================================================================
      */
     const GUIDE_START_RATIO = 1.40;
@@ -3520,6 +3878,11 @@
         this.schedulerTimer = null;
         this.visualQueue = [];
 
+        // Per-measure variable timing map & metronome beat table
+        this.measureTimings = [];
+        this.metronomeBeats = [];
+        this.lastMetronomeKey = '';
+
         this.phrases = [];
         this.activePhraseIdx = 0;
         this.timelineEvents = [];
@@ -3531,7 +3894,6 @@
         this.lastFrameMs = 0;
         this.isWaitingForInput = false;
         this.waitingTimestamp = null;
-        this.lastMetronomeBeatIndex = -1;
         this.practiceHits = 0;
         this.practiceTotalPassed = 0;
         this.pureCount = 0;
@@ -3629,8 +3991,9 @@
         return this.speedMultipliers[this.speedIdx] || 1.0;
       }
 
-      getEffectiveBpm() {
-        const baseBpm = this.score && this.score.bpm ? this.score.bpm : 85;
+      getEffectiveBpm(measureIdx = null) {
+        const mt = measureIdx !== null && this.measureTimings[measureIdx] ? this.measureTimings[measureIdx] : null;
+        const baseBpm = mt ? mt.bpm : (this.score && this.score.bpm ? this.score.bpm : 85);
         return Math.max(20, Math.round(baseBpm * this.getSpeed()));
       }
 
@@ -3638,16 +4001,38 @@
         return this.getSpeed() <= 0.51 ? 1.55 : 1.10;
       }
 
-      getBaseStepDurationSec() {
-        if (!this.score) return 0.35;
-        const bpm = this.score.bpm || 85;
-        const beats = this.score.beatsPerMeasure || 3;
-        const slots = this.score.slotsPerMeasure || 6;
-        return ((60 / bpm) * beats) / slots;
+      /**
+       * Get base (1.0x speed) step timing info for a specific measure index, supporting variable meters & tempo ramps.
+       */
+      getMeasureTiming(measureIdx) {
+        if (this.measureTimings[measureIdx]) return this.measureTimings[measureIdx];
+        const bpm = (this.score && this.score.bpm) || 85;
+        const beats = (this.score && this.score.beatsPerMeasure) || 4;
+        const slots = (this.score && this.score.slotsPerMeasure) || 8;
+        const calc = computeMeasureStepTimings(beats, slots, bpm, bpm);
+        return {
+          measureIdx: measureIdx || 0,
+          startSec: 0,
+          endSec: calc.durationSec,
+          durationSec: calc.durationSec,
+          stepSec: calc.durationSec / slots,
+          slotStartSecs: calc.slotStartOffsets,
+          slotDurations: calc.slotDurations,
+          beats,
+          slots,
+          bpm,
+          bpmEnd: bpm,
+          timeSignature: formatTimeSignature(beats),
+        };
       }
 
-      getStepDurationSec() {
-        return this.getBaseStepDurationSec() / this.getSpeed();
+      getBaseStepDurationSec(measureIdx = 0, slotIdx = 0) {
+        const mt = this.getMeasureTiming(measureIdx);
+        return (mt.slotDurations && mt.slotDurations[slotIdx]) ? mt.slotDurations[slotIdx] : mt.stepSec;
+      }
+
+      getStepDurationSec(measureIdx = 0, slotIdx = 0) {
+        return this.getBaseStepDurationSec(measureIdx, slotIdx) / this.getSpeed();
       }
 
       _updatePlayButtonLabel() {
@@ -3662,10 +4047,23 @@
         }
       }
 
-      updateSpeedLabel() {
+      updateSpeedLabel(measureIdx = null) {
         const mult = this.getSpeed();
         const multStr = mult === 1 ? '1.0' : String(mult);
-        this.speedText.textContent = `${multStr}× · ${this.getEffectiveBpm()}`;
+        const mt = measureIdx !== null && this.measureTimings[measureIdx] ? this.measureTimings[measureIdx] : null;
+        if (mt && Math.abs(mt.bpmEnd - mt.bpm) >= 0.5) {
+          const b0 = Math.max(20, Math.round(mt.bpm * mult));
+          const b1 = Math.max(20, Math.round(mt.bpmEnd * mult));
+          this.speedText.textContent = `${multStr}× · ${b0}→${b1}`;
+        } else {
+          this.speedText.textContent = `${multStr}× · ${this.getEffectiveBpm(measureIdx)}`;
+        }
+      }
+
+      updateSpeedLabel(measureIdx = null) {
+        const mult = this.getSpeed();
+        const multStr = mult === 1 ? '1.0' : String(mult);
+        this.speedText.textContent = `${multStr}× · ${this.getEffectiveBpm(measureIdx)}`;
       }
 
       _computePhrases() {
@@ -3708,6 +4106,15 @@
         return { startIdx: 0, endIdx: this.score.measures.length - 1 };
       }
 
+      _getRangeTimeBounds(startIdx, endIdx) {
+        if (!this.measureTimings.length) return { rangeStartSec: 0, rangeEndSec: 1, rangeDur: 1 };
+        const s = Math.max(0, Math.min(this.measureTimings.length - 1, startIdx));
+        const e = Math.max(s, Math.min(this.measureTimings.length - 1, endIdx));
+        const rangeStartSec = this.measureTimings[s].startSec;
+        const rangeEndSec = this.measureTimings[e].endSec;
+        return { rangeStartSec, rangeEndSec, rangeDur: Math.max(0.001, rangeEndSec - rangeStartSec) };
+      }
+
       _updateLoopButtonUI() {
         this.btnLoop.classList.toggle('is-active', this.isPhraseLooping);
         if (this.isPhraseLooping && this.phrases[this.activePhraseIdx]) {
@@ -3733,16 +4140,66 @@
         });
       }
 
+      /**
+       * Build variable-meter & variable-tempo cumulative timeline for measures, notes, and metronome beats.
+       */
       _buildTimelineEvents() {
+        this.measureTimings = [];
+        this.metronomeBeats = [];
         this.timelineEvents = [];
-        if (!this.score) return;
-        const baseStepSec = this.getBaseStepDurationSec();
-        const slotsPerMeasure = this.score.slotsPerMeasure || 6;
+        if (!this.score || !Array.isArray(this.score.measures)) return;
+
+        let cursorSec = 0;
         let uid = 0;
+        let beatUid = 0;
 
         this.score.measures.forEach((m, mIdx) => {
-          m.steps.forEach((st, sIdx) => {
-            const baseTimeSec = (mIdx * slotsPerMeasure + sIdx) * baseStepSec;
+          const slots = clampSlots(m.steps ? m.steps.length : (m.slots || m.slotsPerMeasure), this.score.slotsPerMeasure || 8);
+          const beats = clampBeats(m.beats ?? m.beatsPerMeasure, this.score.beatsPerMeasure || 4);
+          const bpmStart = clampBpm(m.bpm, this.score.bpm || 85);
+          const bpmEnd = clampBpm(m.bpmEnd !== undefined ? m.bpmEnd : bpmStart, bpmStart);
+          const tsLabel = m.timeSignature || formatTimeSignature(beats);
+
+          const calc = computeMeasureStepTimings(beats, slots, bpmStart, bpmEnd);
+          const startSec = cursorSec;
+          const endSec = startSec + calc.durationSec;
+          const slotStartSecs = calc.slotStartOffsets.map((off) => startSec + off);
+
+          this.measureTimings.push({
+            measureIdx: mIdx,
+            startSec,
+            endSec,
+            durationSec: calc.durationSec,
+            stepSec: calc.durationSec / slots,
+            slotStartSecs,
+            slotDurations: calc.slotDurations,
+            beats,
+            slots,
+            bpm: bpmStart,
+            bpmEnd,
+            timeSignature: tsLabel,
+          });
+
+          // Build exact metronome beat timestamps for this measure (adapts to 3/4, 4/4, 7/8, rit./accel.)
+          const parsedTs = parseTimeSignature(tsLabel);
+          const isOddEighthMeter = parsedTs && parsedTs.denominator === 8 && parsedTs.numerator % 2 === 1;
+          const beatStep = isOddEighthMeter ? 0.5 : 1.0;
+          const beatCount = Math.max(1, Math.round(beats / beatStep));
+          for (let b = 0; b < beatCount; b++) {
+            const frac = (b * beatStep) / beats;
+            if (frac >= 0.999) break;
+            this.metronomeBeats.push({
+              uid: beatUid++,
+              measureIdx: mIdx,
+              beatIdx: b,
+              isDownbeat: b === 0,
+              baseTimeSec: startSec + calc.timeAtFraction(frac),
+            });
+          }
+
+          // Build note events at exact cumulative timestamps
+          (m.steps || []).forEach((st, sIdx) => {
+            const baseTimeSec = slotStartSecs[sIdx] !== undefined ? slotStartSecs[sIdx] : startSec;
             const usedInSlot = new Set();
             (st.R || []).forEach((nId) => {
               if (!VALID_NOTE_IDS.has(nId) || usedInSlot.has(nId)) return;
@@ -3755,7 +4212,45 @@
               this.timelineEvents.push({ uid: uid++, measureIdx: mIdx, slotIdx: sIdx, measureNum: m.num, noteId: nId, hand: 'L', baseTimeSec });
             });
           });
+
+          cursorSec = endSec;
         });
+      }
+
+      _findMeasureSlotAtSec(absBaseSec, startIdx, endIdx) {
+        if (!this.measureTimings.length) return { mIdx: 0, sIdx: 0 };
+        const loIdx = Math.max(0, Math.min(this.measureTimings.length - 1, startIdx));
+        const hiIdx = Math.max(loIdx, Math.min(this.measureTimings.length - 1, endIdx));
+
+        // Binary search measure index
+        let lo = loIdx;
+        let hi = hiIdx;
+        let mIdx = loIdx;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const mt = this.measureTimings[mid];
+          if (absBaseSec < mt.startSec) {
+            hi = mid - 1;
+          } else if (absBaseSec >= mt.endSec) {
+            lo = mid + 1;
+          } else {
+            mIdx = mid;
+            break;
+          }
+        }
+        if (lo > hi) {
+          mIdx = Math.max(loIdx, Math.min(hiIdx, hi));
+        }
+
+        const mt = this.measureTimings[mIdx];
+        let sIdx = 0;
+        for (let s = mt.slotStartSecs.length - 1; s >= 0; s--) {
+          if (absBaseSec >= mt.slotStartSecs[s] - 0.0005) {
+            sIdx = s;
+            break;
+          }
+        }
+        return { mIdx, sIdx };
       }
 
       loadScore(score) {
@@ -3763,7 +4258,7 @@
         this.score = score;
         this._computePhrases();
         this._buildTimelineEvents();
-        this.updateSpeedLabel();
+        this.updateSpeedLabel(0);
         this.renderMiniTab();
         this._updateLoopButtonUI();
         this._highlightLoopRangeInMiniTab();
@@ -3776,17 +4271,51 @@
           return;
         }
         this.stripEl.innerHTML = '';
+        let prevTs = '';
+        let prevBpm = null;
+
         this.score.measures.forEach((m, mIdx) => {
+          const mt = this.getMeasureTiming(mIdx);
           const mDiv = document.createElement('div');
           mDiv.className = 'mini-measure';
           mDiv.dataset.mIdx = mIdx;
-          mDiv.title = `点击从第 ${m.num} 小节开始`;
+          mDiv.style.minWidth = `${Math.max(76, mt.slots * 18)}px`;
+          const tempoHint = Math.abs(mt.bpmEnd - mt.bpm) >= 0.5 ? `${mt.bpm}→${mt.bpmEnd}` : `${mt.bpm}`;
+          mDiv.title = `M${m.num} · ${mt.timeSignature} · ${tempoHint} BPM`;
 
           const head = document.createElement('div');
           head.className = 'mini-measure-head';
+
+          const headLeft = document.createElement('span');
+          headLeft.className = 'mini-measure-head-left';
           const numSpan = document.createElement('span');
           numSpan.textContent = m.num;
-          head.appendChild(numSpan);
+          headLeft.appendChild(numSpan);
+
+          // Display meter badge on bar 1 and whenever the time signature changes
+          if (mIdx === 0 || mt.timeSignature !== prevTs) {
+            const meterBadge = document.createElement('span');
+            meterBadge.className = 'mini-measure-meter';
+            meterBadge.textContent = mt.timeSignature;
+            headLeft.appendChild(meterBadge);
+          }
+
+          // Display tempo badge whenever tempo changes or a ritardando/accelerando ramp occurs
+          const hasRamp = Math.abs(mt.bpmEnd - mt.bpm) >= 0.5;
+          const bpmChanged = prevBpm !== null && Math.abs(mt.bpm - prevBpm) >= 0.5;
+          if (hasRamp || bpmChanged) {
+            const tempoBadge = document.createElement('span');
+            tempoBadge.className = 'mini-measure-tempo';
+            tempoBadge.textContent = hasRamp
+              ? `${Math.round(mt.bpm)}→${Math.round(mt.bpmEnd)}`
+              : `♩=${Math.round(mt.bpm)}`;
+            headLeft.appendChild(tempoBadge);
+          }
+
+          prevTs = mt.timeSignature;
+          prevBpm = mt.bpmEnd;
+
+          head.appendChild(headLeft);
           if (m.section) {
             const secSpan = document.createElement('span');
             secSpan.className = 'mini-measure-sec';
@@ -3831,6 +4360,7 @@
         this._syncActivePhraseFromMeasure(this.currentMeasureIdx);
         this._updateLoopButtonUI();
         this._highlightLoopRangeInMiniTab();
+        this.updateSpeedLabel(this.currentMeasureIdx);
         this._highlightPlayhead(this.currentMeasureIdx, 0, true);
         this._resetPracticeCursorToMeasure(this.currentMeasureIdx);
         this.play();
@@ -3845,7 +4375,7 @@
         this.isWaitingForInput = false;
         this.waitingTimestamp = null;
         this.loopCycle = 0;
-        this.lastMetronomeBeatIndex = -1;
+        this.lastMetronomeKey = '';
         this.practiceHits = 0;
         this.practiceTotalPassed = 0;
         this.pureCount = 0;
@@ -3854,8 +4384,7 @@
         this.currentCombo = 0;
         this.maxCombo = 0;
 
-        const baseMeasureSec = this.getBaseStepDurationSec() * (this.score.slotsPerMeasure || 6);
-        const startBaseSec = startMeasureIdx * baseMeasureSec;
+        const startBaseSec = this.getMeasureTiming(startMeasureIdx).startSec;
         this.baseCursorSec = startBaseSec - this.getLeadTimeSec() * this.getSpeed();
       }
 
@@ -3912,6 +4441,7 @@
         this.hasPracticeSession = false;
         this.isWaitingForInput = false;
         this.waitingTimestamp = null;
+        this.lastMetronomeKey = '';
         this.practiceHits = 0;
         this.practiceTotalPassed = 0;
         this.pureCount = 0;
@@ -3923,6 +4453,7 @@
         const { startIdx } = this._getActivePhraseRange();
         this.currentMeasureIdx = this.isPhraseLooping ? startIdx : 0;
         this.currentSlotIdx = 0;
+        this.updateSpeedLabel(this.currentMeasureIdx);
         this._clearPlayhead();
         this._updateStatusPill();
       }
@@ -3947,7 +4478,9 @@
 
           const mIdx = this.currentMeasureIdx;
           const sIdx = this.currentSlotIdx;
-          const step = this.score.measures[mIdx].steps[sIdx];
+          const measure = this.score.measures[mIdx];
+          const mt = this.getMeasureTiming(mIdx);
+          const step = measure && measure.steps ? measure.steps[sIdx] : null;
           const stepTime = this.nextStepTime;
           const isDownbeat = sIdx === 0;
           const triggeredEvents = [];
@@ -3967,9 +4500,10 @@
 
           this.visualQueue.push({ time: stepTime, mIdx, sIdx, events: triggeredEvents });
 
-          this.nextStepTime += this.getStepDurationSec();
+          // Advance by THIS measure & slot's exact duration (handles meter changes & rit./accel.)
+          this.nextStepTime += this.getStepDurationSec(mIdx, sIdx);
           this.currentSlotIdx++;
-          if (this.currentSlotIdx >= this.score.slotsPerMeasure) {
+          if (this.currentSlotIdx >= mt.slots) {
             this.currentSlotIdx = 0;
             this.currentMeasureIdx++;
           }
@@ -3988,6 +4522,7 @@
             showToast(t('demoDoneToast', title));
             return;
           }
+          if (item.sIdx === 0) this.updateSpeedLabel(item.mIdx);
           this._highlightPlayhead(item.mIdx, item.sIdx, item.sIdx === 0);
           item.events.forEach((ev) => triggerNoteVisual(ev.noteId, ev.varIdx, ev.hand, true));
         }
@@ -4076,31 +4611,41 @@
         const leadRealSec = this.getLeadTimeSec();
         const leadBaseSec = leadRealSec * speed;
 
-        const slotsPerMeasure = this.score.slotsPerMeasure || 6;
-        const baseStepSec = this.getBaseStepDurationSec();
-        const baseMeasureSec = baseStepSec * slotsPerMeasure;
         const { startIdx, endIdx } = this._getActivePhraseRange();
-        const rangeStartSec = startIdx * baseMeasureSec;
-        const rangeEndSec = (endIdx + 1) * baseMeasureSec;
-        const rangeDur = Math.max(0.001, rangeEndSec - rangeStartSec);
+        const { rangeStartSec, rangeEndSec, rangeDur } = this._getRangeTimeBounds(startIdx, endIdx);
 
         if (!this.isWaitingForInput) {
           this.baseCursorSec += dtReal * speed;
         }
 
-        if (this.mode === 'rhythm' && this.metronomeEnabled && this.baseCursorSec >= rangeStartSec) {
-          const baseBeatSec = 60 / (this.score.bpm || 85);
-          const beatIndex = Math.floor((this.baseCursorSec - rangeStartSec) / baseBeatSec);
-          if (beatIndex !== this.lastMetronomeBeatIndex && beatIndex >= 0) {
-            this.lastMetronomeBeatIndex = beatIndex;
-            const isDownbeat = beatIndex % (this.score.beatsPerMeasure || 3) === 0;
-            sampleBank.playMetronomeTick(isDownbeat);
-          }
-        }
-
         const currentCycleEndSec = rangeStartSec + (this.loopCycle + 1) * rangeDur;
         if (this.isPhraseLooping && this.baseCursorSec >= currentCycleEndSec) {
           this.loopCycle++;
+        }
+
+        // Variable-meter & ritardando-aware metronome in Rhythm mode
+        if (this.mode === 'rhythm' && this.metronomeEnabled && this.baseCursorSec >= rangeStartSec && this.metronomeBeats.length > 0) {
+          const offsetInRange = ((this.baseCursorSec - rangeStartSec) % rangeDur + rangeDur) % rangeDur;
+          const absBaseSec = rangeStartSec + offsetInRange;
+          let latestBeat = null;
+          for (let i = 0; i < this.metronomeBeats.length; i++) {
+            const b = this.metronomeBeats[i];
+            if (b.baseTimeSec < rangeStartSec - 0.001 || b.baseTimeSec >= rangeEndSec - 0.001) continue;
+            if (b.baseTimeSec <= absBaseSec + 0.005) {
+              latestBeat = b;
+            } else {
+              break;
+            }
+          }
+          if (latestBeat) {
+            const mKey = `${this.loopCycle}_${latestBeat.uid}`;
+            if (mKey !== this.lastMetronomeKey) {
+              this.lastMetronomeKey = mKey;
+              if (absBaseSec - latestBeat.baseTimeSec < 0.16) {
+                sampleBank.playMetronomeTick(latestBeat.isDownbeat);
+              }
+            }
+          }
         }
 
         this._spawnUpcomingInstances(rangeStartSec, rangeEndSec, leadBaseSec);
@@ -4209,9 +4754,10 @@
         if (this.baseCursorSec >= rangeStartSec) {
           const offsetInRange = ((this.baseCursorSec - rangeStartSec) % rangeDur + rangeDur) % rangeDur;
           const absBaseSec = rangeStartSec + offsetInRange;
-          const totalSlot = Math.floor(absBaseSec / baseStepSec);
-          const mIdx = Math.min(endIdx, Math.floor(totalSlot / slotsPerMeasure));
-          const sIdx = totalSlot % slotsPerMeasure;
+          const { mIdx, sIdx } = this._findMeasureSlotAtSec(absBaseSec, startIdx, endIdx);
+          if (mIdx !== this.currentMeasureIdx) {
+            this.updateSpeedLabel(mIdx);
+          }
           this.currentMeasureIdx = mIdx;
           this.currentSlotIdx = sIdx;
           this._highlightPlayhead(mIdx, sIdx, sIdx === 0);
@@ -4222,7 +4768,7 @@
           const finishedScore = this.score;
           const mult = this.getSpeed();
           const speedStr = mult === 1 ? '1.0' : String(mult);
-          const effBpm = this.getEffectiveBpm();
+          const effBpm = this.getEffectiveBpm(0);
           const finalStats = {
             pure: this.pureCount,
             flow: this.flowCount,
@@ -4661,7 +5207,7 @@
     });
     document.getElementById('btn-json-new-blank').addEventListener('click', createBlankScoreInEditor);
 
-    // Visual Editor (Insert Before / After, Duplicate, Single-Bar Play, Delete)
+    // Visual Editor (Per-Measure Meter, BPM & Ritardando/Accelerando + Insert/Duplicate/Audition/Delete)
     function stopMeasureAudition() {
       measurePreviewTimers.forEach((id) => clearTimeout(id));
       measurePreviewTimers = [];
@@ -4673,22 +5219,46 @@
       scorePlayer.pause();
       if (sampleBank.ctx.state === 'suspended') sampleBank.ctx.resume().catch(() => {});
       const meta = syncEditorMetaToObject();
-      const bpm = (meta && meta.bpm) || 85;
-      const beats = (meta && meta.beatsPerMeasure) || 4;
-      const slots = (meta && meta.slotsPerMeasure) || 8;
-      const stepMs = (((60 / bpm) * beats) / slots) * 1000;
+      const bpmStart = clampBpm(measureObj.bpm, (meta && meta.bpm) || 85);
+      const bpmEnd = clampBpm(measureObj.bpmEnd !== undefined ? measureObj.bpmEnd : bpmStart, bpmStart);
+      const beats = clampBeats(measureObj.beats ?? measureObj.beatsPerMeasure, (meta && meta.beatsPerMeasure) || 4);
+      const slots = clampSlots(measureObj.steps ? measureObj.steps.length : measureObj.slots, (meta && meta.slotsPerMeasure) || 8);
+      const calc = computeMeasureStepTimings(beats, slots, bpmStart, bpmEnd);
 
       measureObj.steps.forEach((st, idx) => {
+        const delayMs = (calc.slotStartOffsets[idx] || 0) * 1000;
         const timer = setTimeout(() => {
           (st.R || []).forEach((nId) => strikeNote(nId, 0.22, 0.90, 'R', true));
           (st.L || []).forEach((nId) => strikeNote(nId, 0.18, 0.86, 'L', true));
-        }, idx * stepMs);
+        }, delayMs);
         measurePreviewTimers.push(timer);
       });
     }
 
+    function resizeMeasureSteps(m, newSlots) {
+      const target = clampSlots(newSlots, 8);
+      if (!Array.isArray(m.steps)) m.steps = [];
+      while (m.steps.length < target) m.steps.push({ R: [], L: [] });
+      if (m.steps.length > target) m.steps.length = target;
+      m.slots = target;
+      m.slotsPerMeasure = target;
+    }
+
+    function makeInheritedEditorMeasure(refMeasure, fallbackNum) {
+      const refSlots = refMeasure ? clampSlots(refMeasure.steps.length, editingScore.slotsPerMeasure) : editingScore.slotsPerMeasure;
+      const refBeats = refMeasure ? clampBeats(refMeasure.beats ?? refMeasure.beatsPerMeasure, editingScore.beatsPerMeasure) : editingScore.beatsPerMeasure;
+      const refTs = (refMeasure && refMeasure.timeSignature) || formatTimeSignature(refBeats);
+      const refBpm = refMeasure ? clampBpm(refMeasure.bpmEnd ?? refMeasure.bpm, editingScore.bpm) : editingScore.bpm;
+      return makeMeasure(fallbackNum, refSlots, [], '', {
+        beats: refBeats,
+        timeSignature: refTs,
+        bpm: refBpm,
+        bpmEnd: refBpm,
+      });
+    }
+
     function openScoreInEditor(score, asCopy = false) {
-      editingScore = deepClone(score);
+      editingScore = deepClone(normalizeScore(score, score.source || 'local'));
       if (asCopy || editingScore.source !== 'local') {
         editingScore.id = 'local-' + Date.now();
         editingScore.source = 'local';
@@ -4706,28 +5276,51 @@
 
     function syncEditorMetaToObject() {
       if (!editingScore) return null;
+      const prevDefaultBpm = editingScore.bpm || 85;
+      const prevDefaultBeats = editingScore.beatsPerMeasure || 4;
+      const prevDefaultSlots = editingScore.slotsPerMeasure || 8;
+
       editingScore.title = document.getElementById('ed-title').value.trim() || '未命名曲谱';
       editingScore.titleZh = editingScore.title;
       editingScore.titleEn = document.getElementById('ed-title-en').value.trim() || editingScore.title;
       editingScore.editor = document.getElementById('ed-author').value.trim() || 'EZ Handpan';
       editingScore.system = document.getElementById('ed-system').value === 'intuitive' ? 'intuitive' : 'traditional';
       editingScore.order = Math.max(1, Math.min(999, parseInt(document.getElementById('ed-order').value, 10) || 30));
-      editingScore.bpm = Math.max(35, Math.min(180, parseInt(document.getElementById('ed-bpm').value, 10) || 85));
-      editingScore.beatsPerMeasure = Math.max(2, Math.min(12, parseInt(document.getElementById('ed-beats').value, 10) || 4));
-      const newSlots = Math.max(4, Math.min(16, parseInt(document.getElementById('ed-slots').value, 10) || 8));
-      if (newSlots !== editingScore.slotsPerMeasure) {
-        editingScore.slotsPerMeasure = newSlots;
-        editingScore.measures.forEach((m) => {
-          while (m.steps.length < newSlots) m.steps.push({ R: [], L: [] });
-          if (m.steps.length > newSlots) m.steps.length = newSlots;
-        });
-      }
+
+      const newBpm = clampBpm(document.getElementById('ed-bpm').value, prevDefaultBpm);
+      const newBeats = clampBeats(document.getElementById('ed-beats').value, prevDefaultBeats);
+      const newSlots = clampSlots(document.getElementById('ed-slots').value, prevDefaultSlots);
+
+      editingScore.bpm = newBpm;
+      editingScore.beatsPerMeasure = newBeats;
+      editingScore.slotsPerMeasure = newSlots;
+      editingScore.timeSignature = formatTimeSignature(newBeats);
+
+      // Only propagate global default changes to measures that still matched the previous defaults
+      // so customized mid-song meter/tempo/rit. bars remain safely preserved.
+      editingScore.measures.forEach((m) => {
+        if (newBpm !== prevDefaultBpm && Math.abs((m.bpm || prevDefaultBpm) - prevDefaultBpm) < 0.01 && Math.abs((m.bpmEnd ?? m.bpm ?? prevDefaultBpm) - prevDefaultBpm) < 0.01) {
+          m.bpm = newBpm;
+          m.bpmEnd = newBpm;
+        }
+        if (newBeats !== prevDefaultBeats && Math.abs((m.beats || prevDefaultBeats) - prevDefaultBeats) < 0.01) {
+          m.beats = newBeats;
+          m.beatsPerMeasure = newBeats;
+          m.timeSignature = formatTimeSignature(newBeats);
+        }
+        if (newSlots !== prevDefaultSlots && m.steps.length === prevDefaultSlots) {
+          resizeMeasureSteps(m, newSlots);
+        }
+      });
+
       return editingScore;
     }
 
-    document.getElementById('ed-slots').addEventListener('change', () => {
-      syncEditorMetaToObject();
-      renderEditorMeasures();
+    ['ed-bpm', 'ed-beats', 'ed-slots'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', () => {
+        syncEditorMetaToObject();
+        renderEditorMeasures();
+      });
     });
 
     function renumberEditingMeasures() {
@@ -4739,9 +5332,22 @@
       const container = document.getElementById('editor-measures');
       container.innerHTML = '';
       if (!editingScore) return;
-      const slots = editingScore.slotsPerMeasure || 8;
+
+      const baseSlotsPerBeat = (editingScore.slotsPerMeasure || 8) / (editingScore.beatsPerMeasure || 4);
 
       editingScore.measures.forEach((m, mIdx) => {
+        const mSlots = clampSlots(m.steps ? m.steps.length : m.slots, editingScore.slotsPerMeasure || 8);
+        const mBeats = clampBeats(m.beats ?? m.beatsPerMeasure, editingScore.beatsPerMeasure || 4);
+        const mBpm = clampBpm(m.bpm, editingScore.bpm || 85);
+        const mBpmEnd = clampBpm(m.bpmEnd !== undefined ? m.bpmEnd : mBpm, mBpm);
+        m.beats = mBeats;
+        m.beatsPerMeasure = mBeats;
+        m.slots = mSlots;
+        m.slotsPerMeasure = mSlots;
+        m.timeSignature = m.timeSignature || formatTimeSignature(mBeats);
+        m.bpm = mBpm;
+        m.bpmEnd = mBpmEnd;
+
         const card = document.createElement('div');
         card.className = 'ed-measure-card';
 
@@ -4771,7 +5377,7 @@
         btnBefore.textContent = t('edInsertBefore');
         btnBefore.addEventListener('click', () => {
           syncEditorMetaToObject();
-          editingScore.measures.splice(mIdx, 0, makeMeasure(mIdx + 1, editingScore.slotsPerMeasure, []));
+          editingScore.measures.splice(mIdx, 0, makeInheritedEditorMeasure(m, mIdx + 1));
           renumberEditingMeasures();
           renderEditorMeasures();
         });
@@ -4782,7 +5388,7 @@
         btnAfter.textContent = t('edInsertAfter');
         btnAfter.addEventListener('click', () => {
           syncEditorMetaToObject();
-          editingScore.measures.splice(mIdx + 1, 0, makeMeasure(mIdx + 2, editingScore.slotsPerMeasure, []));
+          editingScore.measures.splice(mIdx + 1, 0, makeInheritedEditorMeasure(m, mIdx + 2));
           renumberEditingMeasures();
           renderEditorMeasures();
         });
@@ -4830,12 +5436,110 @@
         top.appendChild(acts);
         card.appendChild(top);
 
+        // Per-measure meter & tempo/rit. bar
+        const meterRow = document.createElement('div');
+        meterRow.className = 'ed-measure-meter-row';
+
+        const lblTs = document.createElement('span');
+        lblTs.textContent = t('edBarMeter');
+        const tsInput = document.createElement('input');
+        tsInput.className = 'ed-meter-input is-ts';
+        tsInput.value = m.timeSignature;
+        tsInput.title = '3/4, 4/4, 6/8, 7/8, 2/4, 5/4';
+        tsInput.addEventListener('change', () => {
+          const parsed = parseTimeSignature(tsInput.value);
+          if (parsed) {
+            m.timeSignature = parsed.label;
+            m.beats = clampBeats(parsed.quarterBeats, m.beats);
+            m.beatsPerMeasure = m.beats;
+            const autoSlots = parsed.denominator === 8
+              ? clampSlots(parsed.numerator * (baseSlotsPerBeat >= 3.5 ? 2 : 1), m.slots)
+              : clampSlots(Math.round(m.beats * baseSlotsPerBeat), m.slots);
+            resizeMeasureSteps(m, autoSlots);
+            renderEditorMeasures();
+          } else {
+            tsInput.value = m.timeSignature;
+          }
+        });
+
+        const lblBeats = document.createElement('span');
+        lblBeats.textContent = t('edBarBeats');
+        const beatsInput = document.createElement('input');
+        beatsInput.className = 'ed-meter-input';
+        beatsInput.type = 'number';
+        beatsInput.min = '0.5';
+        beatsInput.max = '16';
+        beatsInput.step = '0.5';
+        beatsInput.value = m.beats;
+        beatsInput.addEventListener('change', () => {
+          m.beats = clampBeats(beatsInput.value, m.beats);
+          m.beatsPerMeasure = m.beats;
+          m.timeSignature = formatTimeSignature(m.beats);
+          renderEditorMeasures();
+        });
+
+        const lblSlots = document.createElement('span');
+        lblSlots.textContent = t('edBarSlots');
+        const slotsInput = document.createElement('input');
+        slotsInput.className = 'ed-meter-input';
+        slotsInput.type = 'number';
+        slotsInput.min = '1';
+        slotsInput.max = '32';
+        slotsInput.value = mSlots;
+        slotsInput.addEventListener('change', () => {
+          resizeMeasureSteps(m, slotsInput.value);
+          renderEditorMeasures();
+        });
+
+        const lblBpm = document.createElement('span');
+        lblBpm.textContent = t('edBarBpm');
+        const bpmInput = document.createElement('input');
+        bpmInput.className = 'ed-meter-input';
+        bpmInput.type = 'number';
+        bpmInput.min = '30';
+        bpmInput.max = '240';
+        bpmInput.value = mBpm;
+        bpmInput.addEventListener('change', () => {
+          const oldStart = m.bpm;
+          const hadRamp = Math.abs((m.bpmEnd ?? oldStart) - oldStart) >= 0.5;
+          m.bpm = clampBpm(bpmInput.value, oldStart);
+          if (!hadRamp) m.bpmEnd = m.bpm;
+          renderEditorMeasures();
+        });
+
+        const lblArrow = document.createElement('span');
+        lblArrow.textContent = '→';
+        const bpmEndInput = document.createElement('input');
+        bpmEndInput.className = 'ed-meter-input';
+        bpmEndInput.type = 'number';
+        bpmEndInput.min = '30';
+        bpmEndInput.max = '240';
+        bpmEndInput.placeholder = t('edBarEndBpmPh');
+        bpmEndInput.value = Math.abs(mBpmEnd - mBpm) >= 0.5 ? mBpmEnd : '';
+        bpmEndInput.addEventListener('change', () => {
+          const rawVal = bpmEndInput.value.trim();
+          m.bpmEnd = rawVal === '' ? m.bpm : clampBpm(rawVal, m.bpm);
+          renderEditorMeasures();
+        });
+
+        meterRow.appendChild(lblTs);
+        meterRow.appendChild(tsInput);
+        meterRow.appendChild(lblBeats);
+        meterRow.appendChild(beatsInput);
+        meterRow.appendChild(lblSlots);
+        meterRow.appendChild(slotsInput);
+        meterRow.appendChild(lblBpm);
+        meterRow.appendChild(bpmInput);
+        meterRow.appendChild(lblArrow);
+        meterRow.appendChild(bpmEndInput);
+        card.appendChild(meterRow);
+
         ['R', 'L'].forEach((hand) => {
           const row = document.createElement('div');
           row.className = 'ed-slot-row';
-          row.style.gridTemplateColumns = `repeat(${slots}, 1fr)`;
+          row.style.gridTemplateColumns = `repeat(${mSlots}, 1fr)`;
 
-          for (let s = 0; s < slots; s++) {
+          for (let s = 0; s < mSlots; s++) {
             if (!m.steps[s]) m.steps[s] = { R: [], L: [] };
             const cell = document.createElement('input');
             cell.className = `ed-cell ${hand === 'R' ? 'is-r' : 'is-l'}`;
@@ -4858,7 +5562,8 @@
     document.getElementById('btn-ed-add-measure').addEventListener('click', () => {
       if (!editingScore) return;
       syncEditorMetaToObject();
-      editingScore.measures.push(makeMeasure(editingScore.measures.length + 1, editingScore.slotsPerMeasure, []));
+      const lastM = editingScore.measures[editingScore.measures.length - 1] || null;
+      editingScore.measures.push(makeInheritedEditorMeasure(lastM, editingScore.measures.length + 1));
       renderEditorMeasures();
     });
 
@@ -4890,6 +5595,22 @@
       const safeTitle = obj.title.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '') || 'Score';
       const filename = `${orderPrefix}_${safeTitle}.json`;
 
+      const exportMeasures = obj.measures.map((m, idx) => {
+        const out = {
+          num: m.num || idx + 1,
+          section: m.section || '',
+          timeSignature: m.timeSignature || formatTimeSignature(m.beats ?? obj.beatsPerMeasure),
+          beats: m.beats ?? obj.beatsPerMeasure,
+          slots: m.steps ? m.steps.length : (m.slots || obj.slotsPerMeasure),
+          bpm: m.bpm ?? obj.bpm,
+          steps: m.steps,
+        };
+        if (m.bpmEnd !== undefined && Math.abs(m.bpmEnd - out.bpm) >= 0.5) {
+          out.bpmEnd = m.bpmEnd;
+        }
+        return out;
+      });
+
       const exportPayload = {
         id: `${obj.system}-${orderPrefix}-${safeTitle.toLowerCase()}`,
         title: obj.title,
@@ -4899,9 +5620,10 @@
         order: obj.order,
         scale: 'D Kurd 10',
         bpm: obj.bpm,
+        timeSignature: obj.timeSignature || formatTimeSignature(obj.beatsPerMeasure),
         beatsPerMeasure: obj.beatsPerMeasure,
         slotsPerMeasure: obj.slotsPerMeasure,
-        measures: obj.measures,
+        measures: exportMeasures,
       };
 
       const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
