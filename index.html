@@ -1167,14 +1167,115 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      flex-wrap: wrap;
+      gap: 4px;
       margin-bottom: 6px;
       font-size: 11px;
       color: var(--gold-bright);
     }
 
+    .ed-measure-head-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ed-measure-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .ed-act-btn {
+      appearance: none;
+      border: 1px solid rgba(216, 179, 117, 0.24);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .ed-act-btn:hover {
+      background: rgba(216, 179, 117, 0.18);
+      color: var(--gold-bright);
+      border-color: rgba(216, 179, 117, 0.48);
+    }
+
+    .ed-act-btn.is-danger:hover {
+      background: rgba(255, 100, 80, 0.18);
+      color: #ffb8ad;
+      border-color: rgba(255, 110, 90, 0.45);
+    }
+
+    .json-paste-box {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .json-paste-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(216, 179, 117, 0.26);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .json-textarea:focus {
+      border-color: var(--gold-bright);
+    }
+
+    .multi-score-picker {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(216, 179, 117, 0.08);
+      border: 1px solid rgba(216, 179, 117, 0.32);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .multi-score-picker.is-visible {
+      display: flex;
+    }
+
+    .multi-score-picker-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .multi-score-picker-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .ed-sec-input {
-      width: 78px;
+      width: 68px;
       font-size: 11px;
       padding: 2px 5px;
       border-radius: 5px;
@@ -1337,19 +1438,21 @@
       gap: 10px;
       margin-bottom: 22px;
     }
+
     .summary-stats-grid > :nth-child(3) {
-    grid-column: span 2;
+      grid-column: span 2;
     }
 
     .summary-stat-card {
-      padding: 13px 10px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 4px;
+      padding: 13px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .summary-stat-card.is-pure {
@@ -1583,31 +1686,54 @@
   <div id="studio-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="歌谱工具">
     <div class="studio-modal">
       <div class="studio-header">
-        <h3 id="studio-title" class="studio-title">歌谱工具 · PDF 识谱与 GitHub JSON 导出</h3>
+        <h3 id="studio-title" class="studio-title">歌谱工具 · JSON 识谱校对与 GitHub 导出</h3>
         <button id="btn-close-studio" type="button" class="studio-close" aria-label="关闭">&times;</button>
       </div>
       <div class="studio-tabs">
-        <button id="tab-btn-upload" type="button" class="studio-tab is-active" data-tab="upload">PDF 识谱上传</button>
-        <button id="tab-btn-editor" type="button" class="studio-tab" data-tab="editor">校对与导出 JSON</button>
-        <button id="tab-btn-library" type="button" class="studio-tab" data-tab="library">歌库管理</button>
+        <button id="tab-btn-upload" type="button" class="studio-tab is-active" data-tab="upload">导入 JSON</button>
+        <button id="tab-btn-editor" type="button" class="studio-tab" data-tab="editor">校对修改</button>
+        <button id="tab-btn-library" type="button" class="studio-tab" data-tab="library">谱库管理</button>
       </div>
       <div class="studio-body">
-        <!-- Tab 1: PDF Upload -->
+        <!-- Tab 1: JSON Import & Paste -->
         <section id="tab-upload" class="studio-panel is-active">
-          <div id="pdf-dropzone" class="upload-dropzone">
-            <h4 id="pdf-drop-title">点击或拖入 D Kurd 10 双行手碟 PDF 歌谱</h4>
-            <p id="pdf-drop-desc">仅在上传 PDF 时按需加载解析组件，不影响正常离线启动。<br />识别完成后自动跳转「校对与导出 JSON」，可本机试练或下载标准 JSON 传至 GitHub。</p>
-            <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" style="display:none" />
+          <div id="json-dropzone" class="upload-dropzone">
+            <h4 id="json-drop-title">点击或拖入 JSON 歌谱文件（支持单曲或 bundle.json）</h4>
+            <p id="json-drop-desc">100% 本地离线解析，自动兼容 right/left、r/l、steps 格式与数字前缀排序号。<br />解析完成后自动进入「校对修改」，支持随时增删小节并重新下载标准 JSON。</p>
+            <input id="json-upload-input" type="file" accept="application/json,.json" style="display:none" />
           </div>
+
+          <div id="multi-score-picker" class="multi-score-picker">
+            <div id="multi-score-picker-title" class="multi-score-picker-title">检测到多首曲谱，请选择要进入校对的曲目：</div>
+            <div id="multi-score-picker-list" class="multi-score-picker-list"></div>
+          </div>
+
+          <div class="json-paste-box">
+            <div class="json-paste-label">
+              <span id="lbl-json-paste">或直接粘贴 AI 生成的歌谱 JSON 文本：</span>
+            </div>
+            <textarea id="json-paste-input" class="json-textarea" spellcheck="false" placeholder='{"title": "500 Miles", "bpm": 120, "measures": [...]}'></textarea>
+            <div class="editor-actions" style="margin-bottom:0">
+              <button id="btn-json-parse-paste" type="button" class="score-mini-btn is-active">解析并进入校对</button>
+              <button id="btn-json-format-paste" type="button" class="score-mini-btn">格式化</button>
+              <button id="btn-json-clear-paste" type="button" class="score-mini-btn">清空</button>
+              <button id="btn-json-new-blank" type="button" class="score-mini-btn">+ 新建空白谱</button>
+            </div>
+          </div>
+
           <div id="parse-log" class="parse-log"></div>
         </section>
 
-        <!-- Tab 2: Review & Export JSON -->
+        <!-- Tab 2: Review, Insert/Delete Measures & Export JSON -->
         <section id="tab-editor" class="studio-panel">
           <div class="editor-meta-grid">
             <div class="field-group">
               <label id="lbl-ed-title" for="ed-title">曲目名称</label>
-              <input id="ed-title" class="field-input" type="text" placeholder="如：Interstellar" />
+              <input id="ed-title" class="field-input" type="text" placeholder="如：500 Miles" />
+            </div>
+            <div class="field-group">
+              <label id="lbl-ed-title-en" for="ed-title-en">英文曲名 (Title EN)</label>
+              <input id="ed-title-en" class="field-input" type="text" placeholder="e.g. 500 Miles" />
             </div>
             <div class="field-group">
               <label id="lbl-ed-author" for="ed-author">编配 / 副标题</label>
@@ -1621,7 +1747,7 @@
               </select>
             </div>
             <div class="field-group">
-              <label id="lbl-ed-order" for="ed-order">排序号前缀 (如 010)</label>
+              <label id="lbl-ed-order" for="ed-order">排序号前缀 (如 020)</label>
               <input id="ed-order" class="field-input" type="number" min="1" max="999" value="30" />
             </div>
             <div class="field-group">
@@ -1629,15 +1755,20 @@
               <input id="ed-bpm" class="field-input" type="number" min="35" max="180" value="85" />
             </div>
             <div class="field-group">
+              <label id="lbl-ed-beats" for="ed-beats">每小节拍数</label>
+              <input id="ed-beats" class="field-input" type="number" min="2" max="12" value="4" />
+            </div>
+            <div class="field-group">
               <label id="lbl-ed-slots" for="ed-slots">每小节格数</label>
-              <input id="ed-slots" class="field-input" type="number" min="4" max="16" value="6" />
+              <input id="ed-slots" class="field-input" type="number" min="4" max="16" value="8" />
             </div>
           </div>
           <div class="editor-actions">
-            <button id="btn-ed-add-measure" type="button" class="score-mini-btn">+ 添加小节</button>
-            <button id="btn-ed-preview" type="button" class="score-mini-btn">▶ 快速试听</button>
-            <button id="btn-ed-save-local" type="button" class="score-mini-btn is-active">保存到本机试练</button>
-            <button id="btn-ed-download-json" type="button" class="score-mini-btn is-active">下载标准 JSON（传 GitHub）</button>
+            <button id="btn-ed-add-measure" type="button" class="score-mini-btn">+ 末尾加小节</button>
+            <button id="btn-ed-new-blank" type="button" class="score-mini-btn">新建空白谱</button>
+            <button id="btn-ed-preview" type="button" class="score-mini-btn">▶ 应用试听</button>
+            <button id="btn-ed-save-local" type="button" class="score-mini-btn is-active">保存到本机</button>
+            <button id="btn-ed-download-json" type="button" class="score-mini-btn is-active">下载标准 JSON</button>
           </div>
           <div id="editor-measures" class="editor-measures"></div>
         </section>
@@ -1646,7 +1777,7 @@
         <section id="tab-library" class="studio-panel">
           <div class="editor-actions">
             <button id="btn-lib-sync-cloud" type="button" class="score-mini-btn is-active">立即同步云端歌库</button>
-            <button id="btn-lib-import-json" type="button" class="score-mini-btn">导入单个 JSON 试练</button>
+            <button id="btn-lib-import-json" type="button" class="score-mini-btn">导入 JSON 到本机</button>
             <input id="json-file-input" type="file" accept="application/json,.json" style="display:none" />
           </div>
           <div id="lib-title-cloud" class="lib-section-title">云端 / 内置官方歌库</div>
@@ -1676,10 +1807,6 @@
         <div class="summary-stat-card">
           <span id="summary-val-combo" class="summary-stat-val">0</span>
           <span id="summary-lbl-combo" class="summary-stat-label">最大连击</span>
-        </div>
-        <div class="summary-stat-card" style="display:none;">
-          <span id="summary-val-miss" class="summary-stat-val">0</span>
-          <span id="summary-lbl-miss" class="summary-stat-label">漏拍 (Miss)</span>
         </div>
       </div>
       <div class="summary-actions">
@@ -1771,36 +1898,48 @@
         summaryPure: '共鸣 (Pure)',
         summaryFlow: '合拍 (Flow)',
         summaryMaxCombo: '最大连击',
-        summaryMiss: '漏拍 (Miss)',
         summaryReplay: '再练一次',
         summaryClose: '关闭',
-        studioTitle: '歌谱工具 · PDF 识谱与 GitHub JSON 导出',
-        tabUpload: 'PDF 识谱上传',
-        tabEditor: '校对与导出 JSON',
-        tabLibrary: '歌库管理',
-        pdfDropTitle: '点击或拖入 D Kurd 10 双行手碟 PDF 歌谱',
-        pdfDropDesc: '仅在上传 PDF 时按需加载解析组件，不影响正常离线启动。<br />识别完成后自动跳转「校对与导出 JSON」，可本机试练或下载标准 JSON 传至 GitHub。',
+        studioTitle: '歌谱工具 · JSON 识谱校对与 GitHub 导出',
+        tabUpload: '导入 JSON',
+        tabEditor: '校对修改',
+        tabLibrary: '谱库管理',
+        jsonDropTitle: '点击或拖入 JSON 歌谱文件（支持单曲或 bundle.json）',
+        jsonDropDesc: '100% 本地离线解析，自动兼容 right/left、r/l、steps 格式与数字前缀排序号。<br />解析完成后自动进入「校对修改」，支持随时增删小节并重新下载标准 JSON。',
+        lblJsonPaste: '或直接粘贴 AI 生成的歌谱 JSON 文本：',
+        btnParsePaste: '解析并进入校对',
+        btnFormatPaste: '格式化',
+        btnClearPaste: '清空',
+        btnNewBlank: '+ 新建空白谱',
+        multiPickerTitle: (n) => `检测到 ${n} 首曲谱，点击任一曲目进入校对修改：`,
         edTitle: '曲目名称',
+        edTitleEn: '英文曲名 (Title EN)',
         edAuthor: '编配 / 副标题',
         edSystem: '所属教学体系',
-        edOrder: '排序号前缀 (如 010)',
+        edOrder: '排序号前缀 (如 020)',
         edBpm: '速度 (BPM)',
+        edBeats: '每小节拍数',
         edSlots: '每小节格数',
-        edAddMeasure: '+ 添加小节',
-        edPreview: '▶ 快速试听',
-        edSaveLocal: '保存到本机试练',
-        edDownloadJson: '下载标准 JSON（传 GitHub）',
-        edBarLabel: (n) => `第 ${n} 小节`,
+        edAddMeasure: '+ 末尾加小节',
+        edNewBlank: '新建空白谱',
+        edPreview: '▶ 应用试听',
+        edSaveLocal: '保存到本机',
+        edDownloadJson: '下载标准 JSON',
+        edBarLabel: (n) => `#${n}`,
         edSectionPlaceholder: '乐句标记',
+        edInsertBefore: '+前插',
+        edInsertAfter: '+后插',
+        edDup: '复制',
+        edDel: '删除',
+        edMinMeasureWarn: '至少需保留 1 个小节',
         edRightShort: '右',
         edLeftShort: '左',
         libSyncCloud: '立即同步云端歌库',
-        libImportJson: '导入单个 JSON 试练',
+        libImportJson: '导入 JSON 到本机',
         libTitleCloud: '云端 / 内置官方歌库',
         libTitleLocal: '本机自定义试练歌谱（仅保存在当前设备）',
-        libEmptyLocal: '暂无本机试练曲谱。上传 PDF 或导入 JSON 后将保存在此处，不影响云端歌库。',
+        libEmptyLocal: '暂无本机试练曲谱。导入 JSON 或校对保存后将显示在此处，不影响云端歌库。',
         libLoad: '载入',
-        libCopyEdit: '复制校对',
         libEdit: '编辑',
         libDelete: '删除',
         toastLoaded: (t) => `已载入《${t}》`,
@@ -1814,10 +1953,10 @@
         toastSyncBuiltin: '未检测到 ./scores/bundle.json，已使用内置歌库',
         toastImportOk: (c) => `成功导入 ${c} 首 JSON 到本机试练`,
         toastImportEmpty: 'JSON 中未找到有效曲谱',
-        toastImportInvalid: 'JSON 文件格式无效',
-        toastPdfOk: 'PDF 识别完成，请校对后保存到本机或下载 JSON',
-        toastPdfFail: 'PDF 识别失败，请查看日志',
-        toastPreviewing: (t) => `正在试听《${t}》`,
+        toastImportInvalid: 'JSON 语法格式无效，请检查括号与逗号',
+        toastJsonParsed: (t) => `已解析《${t}》，可直接在下方增删小节并校对`,
+        toastNewBlank: '已创建空白曲谱模板',
+        toastPreviewing: (t) => `已载入主界面试听《${t}》`,
       },
       en: {
         preloadSpec: 'D Kurd 10 · 440Hz · 30 Offline Acoustic Samples',
@@ -1881,36 +2020,48 @@
         summaryPure: 'Pure',
         summaryFlow: 'Flow',
         summaryMaxCombo: 'Max Combo',
-        summaryMiss: 'Miss',
         summaryReplay: 'Replay',
         summaryClose: 'Close',
-        studioTitle: 'Score Tool · PDF Parser & GitHub JSON Export',
-        tabUpload: 'Upload PDF',
-        tabEditor: 'Edit & Export JSON',
-        tabLibrary: 'Score Library',
-        pdfDropTitle: 'Click or Drop a D Kurd 10 Dual-Row Handpan PDF',
-        pdfDropDesc: 'pdf.js is lazy-loaded only when you upload a PDF, keeping startup 100% offline-ready.<br />Review in the editor, save locally, or download standard JSON for GitHub.',
+        studioTitle: 'Score Tool · JSON Import, Editor & GitHub Export',
+        tabUpload: 'Import JSON',
+        tabEditor: 'Score Editor',
+        tabLibrary: 'Library',
+        jsonDropTitle: 'Click or Drop a JSON Score File (Single or bundle.json)',
+        jsonDropDesc: '100% offline local parser supporting right/left, r/l, steps & numeric filename prefixes.<br />Automatically opens in Score Editor where you can insert/delete bars and re-export.',
+        lblJsonPaste: 'Or paste AI-generated score JSON directly:',
+        btnParsePaste: 'Parse & Edit',
+        btnFormatPaste: 'Format',
+        btnClearPaste: 'Clear',
+        btnNewBlank: '+ New Blank Score',
+        multiPickerTitle: (n) => `Found ${n} scores — pick one to load into the Editor:`,
         edTitle: 'Song Title',
-        edAuthor: 'Arranger / Subtitle',
+        edTitleEn: 'English Title',
+        edAuthor: 'Composer / Subtitle',
         edSystem: 'Teaching System',
-        edOrder: 'Sort Order (e.g. 010)',
+        edOrder: 'Sort Order (e.g. 020)',
         edBpm: 'Tempo (BPM)',
-        edSlots: 'Steps per Bar',
+        edBeats: 'Beats / Bar',
+        edSlots: 'Steps / Bar',
         edAddMeasure: '+ Add Bar',
-        edPreview: '▶ Quick Preview',
-        edSaveLocal: 'Save to Device',
-        edDownloadJson: 'Download JSON (GitHub)',
-        edBarLabel: (n) => `Bar ${n}`,
+        edNewBlank: 'New Blank',
+        edPreview: '▶ Apply & Preview',
+        edSaveLocal: 'Save Local',
+        edDownloadJson: 'Download JSON',
+        edBarLabel: (n) => `#${n}`,
         edSectionPlaceholder: 'Section',
+        edInsertBefore: '+Before',
+        edInsertAfter: '+After',
+        edDup: 'Dup',
+        edDel: 'Del',
+        edMinMeasureWarn: 'At least 1 measure is required',
         edRightShort: 'R',
         edLeftShort: 'L',
         libSyncCloud: 'Sync Cloud Scores',
         libImportJson: 'Import JSON to Device',
         libTitleCloud: 'Cloud / Built-in Official Library',
         libTitleLocal: 'Local Device Scores (Stored only on this device)',
-        libEmptyLocal: 'No local scores yet. Upload a PDF or import JSON to practice privately.',
+        libEmptyLocal: 'No local scores yet. Import JSON or save from Editor to practice privately.',
         libLoad: 'Load',
-        libCopyEdit: 'Duplicate',
         libEdit: 'Edit',
         libDelete: 'Delete',
         toastLoaded: (t) => `Loaded "${t}"`,
@@ -1924,10 +2075,10 @@
         toastSyncBuiltin: 'No ./scores/bundle.json found — using built-in library',
         toastImportOk: (c) => `Imported ${c} JSON score(s) locally`,
         toastImportEmpty: 'No valid scores found in JSON',
-        toastImportInvalid: 'Invalid JSON file format',
-        toastPdfOk: 'PDF parsed — review and save or export JSON',
-        toastPdfFail: 'PDF parsing failed — check log',
-        toastPreviewing: (t) => `Previewing "${t}"`,
+        toastImportInvalid: 'Invalid JSON syntax — check brackets and commas',
+        toastJsonParsed: (t) => `Parsed "${t}" — edit measures below`,
+        toastNewBlank: 'Created a new blank score',
+        toastPreviewing: (t) => `Applied "${t}" to player for preview`,
       },
     };
 
@@ -2564,63 +2715,109 @@
     const CLOUD_CACHE_KEY = 'ez_handpan_cloud_cache_v2';
     const LOCAL_SCORES_KEY = 'ez_handpan_local_scores_v2';
 
-    const SYSTEM_LABELS = {
-      traditional: '传统手碟教学',
-      intuitive: '本能情绪教学',
-    };
-
     function deepClone(obj) {
       return JSON.parse(JSON.stringify(obj));
     }
 
-    function makeMeasure(num, slotsCount, entries, section = '') {
+    function makeMeasure(num, slotsCount, entries = [], section = '') {
       const steps = Array.from({ length: slotsCount }, () => ({ R: [], L: [] }));
-      entries.forEach(([slot, rNote, lNote]) => {
+      (entries || []).forEach(([slot, rNote, lNote]) => {
         if (slot < 0 || slot >= slotsCount) return;
-        if (rNote) steps[slot].R.push(String(rNote));
-        if (lNote) steps[slot].L.push(String(lNote));
+        if (rNote) steps[slot].R.push(String(rNote).toUpperCase());
+        if (lNote) steps[slot].L.push(String(lNote).toUpperCase());
       });
       return { num, section, steps };
     }
 
-    function parseOrderAndTitle(rawTitle, rawFilename, fallbackOrder = 999) {
-      let order = fallbackOrder;
-      let cleanTitle = (rawTitle || '').trim();
-      const sourceStr = rawFilename || cleanTitle;
-      const prefixMatch = sourceStr.match(/^(\d+)[_\-\s]+(.+)$/);
-      if (prefixMatch) {
-        order = parseInt(prefixMatch[1], 10);
-        if (!cleanTitle || cleanTitle === rawFilename) {
-          cleanTitle = prefixMatch[2];
+    function parseOrderAndTitle(rawTitle, filename = '', fallbackOrder = 999) {
+      let order = Number.isFinite(Number(fallbackOrder)) ? parseInt(fallbackOrder, 10) : 999;
+      let cleanTitle = typeof rawTitle === 'string' ? rawTitle.trim() : '';
+
+      const baseFile = typeof filename === 'string'
+        ? filename.replace(/\.json$/i, '').trim()
+        : '';
+
+      if (baseFile) {
+        const fm = baseFile.match(/^(\d+)[\s._-]*(.*)$/);
+        if (fm) {
+          order = parseInt(fm[1], 10);
+          if (!cleanTitle && fm[2]) {
+            cleanTitle = fm[2].replace(/_/g, ' ').trim();
+          }
+        } else if (!cleanTitle) {
+          cleanTitle = baseFile.replace(/_/g, ' ').trim();
         }
       }
-      cleanTitle = cleanTitle.replace(/\.json$/i, '').replace(/^\d+[_\-\s]+/, '').trim();
-      return { order, cleanTitle: cleanTitle || '未命名曲谱' };
+
+      if (cleanTitle) {
+        cleanTitle = cleanTitle.replace(/\.json$/i, '').trim();
+        const tm = cleanTitle.match(/^(\d+)[\s._-]+(.+)$/);
+        if (tm) {
+          if (order === 999) order = parseInt(tm[1], 10);
+          cleanTitle = tm[2].trim();
+        }
+      }
+
+      return { order, cleanTitle: cleanTitle || 'Untitled' };
+    }
+
+    function parseNoteTokens(val) {
+      if (val === null || val === undefined) return [];
+      if (Array.isArray(val)) {
+        return [...new Set(val.flatMap((v) => parseNoteTokens(v)))];
+      }
+      const str = String(val).trim().toUpperCase();
+      if (!str || str === '.' || str === '-' || str === 'NULL') return [];
+      return [...new Set(str.split('').filter((ch) => VALID_NOTE_IDS.has(ch)))];
     }
 
     function normalizeScore(raw, source = 'builtin') {
+      const rawOrder = raw.order !== undefined ? raw.order : raw.sortOrder;
       const { order: parsedOrder, cleanTitle } = parseOrderAndTitle(
         raw.title,
-        raw._filename,
-        typeof raw.order === 'number' ? raw.order : parseInt(raw.order, 10) || 999
+        raw._filename || raw.fileName,
+        Number.isFinite(Number(rawOrder)) ? parseInt(rawOrder, 10) : 999
       );
-      const system = raw.system === 'intuitive' ? 'intuitive' : 'traditional';
-      const slotsPerMeasure = Math.max(4, Math.min(16, parseInt(raw.slotsPerMeasure, 10) || 6));
+      const rawSys = raw.system || raw.track || raw.category || 'traditional';
+      const system = rawSys === 'intuitive' ? 'intuitive' : 'traditional';
+
+      // Infer slotsPerMeasure from stepsPerMeasure / slotsPerMeasure / first measure array length
+      let inferredSlots = parseInt(raw.stepsPerMeasure || raw.slotsPerMeasure, 10);
+      if (!inferredSlots && Array.isArray(raw.measures) && raw.measures.length > 0) {
+        const m0 = raw.measures[0];
+        if (Array.isArray(m0.steps) && m0.steps.length > 0) inferredSlots = m0.steps.length;
+        else if (Array.isArray(m0.right) && m0.right.length > 0) inferredSlots = m0.right.length;
+        else if (Array.isArray(m0.left) && m0.left.length > 0) inferredSlots = m0.left.length;
+        else if (Array.isArray(m0.r) && m0.r.length > 0) inferredSlots = m0.r.length;
+        else if (Array.isArray(m0.l) && m0.l.length > 0) inferredSlots = m0.l.length;
+      }
+      const slotsPerMeasure = Math.max(4, Math.min(16, inferredSlots || 6));
       const beatsPerMeasure = Math.max(2, Math.min(12, parseInt(raw.beatsPerMeasure, 10) || (slotsPerMeasure === 6 ? 3 : 4)));
       const bpm = Math.max(35, Math.min(180, parseInt(raw.bpm, 10) || 85));
 
       const measures = Array.isArray(raw.measures)
-        ? raw.measures.map((m, idx) => ({
-            num: m.num || idx + 1,
-            section: m.section || '',
-            steps: Array.from({ length: slotsPerMeasure }, (_, sIdx) => {
-              const st = (m.steps && m.steps[sIdx]) || { R: [], L: [] };
-              return {
-                R: (st.R || []).map(String).filter((n) => VALID_NOTE_IDS.has(n)),
-                L: (st.L || []).map(String).filter((n) => VALID_NOTE_IDS.has(n)),
-              };
-            }),
-          }))
+        ? raw.measures.map((m, idx) => {
+            const hasSteps = Array.isArray(m.steps);
+            const rArr = Array.isArray(m.right) ? m.right : (Array.isArray(m.r) ? m.r : null);
+            const lArr = Array.isArray(m.left) ? m.left : (Array.isArray(m.l) ? m.l : null);
+            return {
+              num: m.num || idx + 1,
+              section: m.section || '',
+              steps: Array.from({ length: slotsPerMeasure }, (_, sIdx) => {
+                if (hasSteps) {
+                  const st = m.steps[sIdx] || { R: [], L: [] };
+                  return {
+                    R: parseNoteTokens(st.R !== undefined ? st.R : st.r),
+                    L: parseNoteTokens(st.L !== undefined ? st.L : st.l),
+                  };
+                }
+                return {
+                  R: rArr ? parseNoteTokens(rArr[sIdx]) : [],
+                  L: lArr ? parseNoteTokens(lArr[sIdx]) : [],
+                };
+              }),
+            };
+          })
         : [];
 
       return {
@@ -2628,9 +2825,9 @@
         title: cleanTitle,
         titleZh: raw.titleZh || cleanTitle,
         titleEn: raw.titleEn || cleanTitle,
-        editor: (raw.editor || raw.author || 'EZ Handpan').trim(),
+        editor: (raw.editor || raw.composer || raw.author || 'EZ Handpan').trim(),
         system,
-        order: Number.isFinite(Number(raw.order)) ? parseInt(raw.order, 10) : parsedOrder,
+        order: parsedOrder,
         scale: raw.scale || 'D Kurd 10',
         bpm,
         beatsPerMeasure,
@@ -3287,7 +3484,6 @@
     const summaryValPure = document.getElementById('summary-val-pure');
     const summaryValFlow = document.getElementById('summary-val-flow');
     const summaryValCombo = document.getElementById('summary-val-combo');
-    const summaryValMiss = document.getElementById('summary-val-miss');
 
     function closeSummaryModal() {
       summaryBackdrop.classList.remove('is-open');
@@ -3299,7 +3495,6 @@
       summaryValPure.textContent = String(stats.pure);
       summaryValFlow.textContent = String(stats.flow);
       summaryValCombo.textContent = String(stats.maxCombo);
-      summaryValMiss.textContent = String(stats.miss);
       summaryBackdrop.classList.add('is-open');
     }
 
@@ -4209,57 +4404,65 @@
     const scoreSelectEl = document.getElementById('score-select');
     const studioBackdrop = document.getElementById('studio-modal-backdrop');
     const parseLogEl = document.getElementById('parse-log');
-    const pdfDropzone = document.getElementById('pdf-dropzone');
-    const pdfFileInput = document.getElementById('pdf-file-input');
+    const jsonDropzone = document.getElementById('json-dropzone');
+    const jsonUploadInput = document.getElementById('json-upload-input');
+    const jsonPasteInput = document.getElementById('json-paste-input');
+    const multiScorePicker = document.getElementById('multi-score-picker');
+    const multiScorePickerTitle = document.getElementById('multi-score-picker-title');
+    const multiScorePickerList = document.getElementById('multi-score-picker-list');
 
     let editingScore = null;
+    let measurePreviewTimers = [];
 
-    function refreshScoreDropdown(preferredId = null) {
+    function refreshScoreDropdown(selectId = null, preservePlayer = false) {
       const list = scoreLibrary.getScoresBySystem(activeSystem);
       scoreSelectEl.innerHTML = '';
 
       if (list.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = t('noScoresInSys');
-        scoreSelectEl.appendChild(opt);
-        scorePlayer.loadScore(null);
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = t('noScoresInSys');
+        scoreSelectEl.appendChild(emptyOpt);
+        if (!preservePlayer) scorePlayer.loadScore(null);
         return;
       }
 
       list.forEach((sc) => {
         const opt = document.createElement('option');
         opt.value = sc.id;
-        const localTag = sc.source === 'local' ? t('localTag') : '';
-        opt.textContent = `${localTag}${getScoreDisplayTitle(sc)} (${sc.measures.length} ${t('barsUnit')} · ${sc.bpm} BPM)`;
+        const prefix = sc.source === 'local' ? t('localTag') : '';
+        opt.textContent = `${prefix}${getScoreDisplayTitle(sc)} (${sc.measures.length} ${t('barsUnit')} · ${sc.bpm} BPM)`;
         scoreSelectEl.appendChild(opt);
       });
 
-      const target =
-        (preferredId && list.find((s) => s.id === preferredId)) ||
-        (scorePlayer.score && list.find((s) => s.id === scorePlayer.score.id)) ||
-        list[0];
+      const currentId = selectId || (scorePlayer.score ? scorePlayer.score.id : null);
+      const chosen = list.find((s) => s.id === currentId) || list[0];
+      scoreSelectEl.value = chosen.id;
 
-      scoreSelectEl.value = target.id;
-      scorePlayer.loadScore(target);
+      if (!preservePlayer || !scorePlayer.score || scorePlayer.score.id !== chosen.id) {
+        scorePlayer.loadScore(chosen);
+      }
     }
 
-    function setActiveSystem(system, preferredScoreId = null) {
+    function setActiveSystem(system, selectScoreId = null, silent = false) {
       activeSystem = system === 'intuitive' ? 'intuitive' : 'traditional';
       systemButtons.forEach((btn) => {
-        const isAct = btn.dataset.system === activeSystem;
-        btn.classList.toggle('is-active', isAct);
-        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        const active = btn.dataset.system === activeSystem;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       scorePlayer.stop();
-      refreshScoreDropdown(preferredScoreId);
+      refreshScoreDropdown(selectScoreId, false);
+      if (!silent) {
+        showToast(t('switchSysToast', getSystemLabel(activeSystem)));
+      }
     }
 
     systemButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (btn.dataset.system !== activeSystem) {
-          setActiveSystem(btn.dataset.system);
-          showToast(t('switchSysToast', getSystemLabel(activeSystem)));
+        const nextSys = btn.dataset.system;
+        if (nextSys && nextSys !== activeSystem) {
+          setActiveSystem(nextSys, null, false);
         }
       });
     });
@@ -4270,200 +4473,220 @@
     });
 
     function switchStudioTab(tabName) {
-      document.querySelectorAll('.studio-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
-      document.querySelectorAll('.studio-panel').forEach((p) => p.classList.toggle('is-active', p.id === `tab-${tabName}`));
-      if (tabName === 'library') renderLibraryLists();
-      if (tabName === 'editor' && !editingScore) {
-        openScoreInEditor(scorePlayer.score || scoreLibrary.getAllOfficial()[0]);
+      stopMeasureAudition();
+      document.querySelectorAll('.studio-tab').forEach((tab) => {
+        tab.classList.toggle('is-active', tab.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.studio-panel').forEach((panel) => {
+        panel.classList.toggle('is-active', panel.id === `tab-${tabName}`);
+      });
+      if (tabName === 'library') {
+        renderLibraryLists();
+      } else if (tabName === 'editor' && !editingScore) {
+        const fallback = scorePlayer.score || scoreLibrary.getAllOfficial()[0];
+        if (fallback) openScoreInEditor(fallback, true);
       }
     }
 
     document.getElementById('btn-open-studio').addEventListener('click', () => {
       scorePlayer.pause();
+      stopDemo();
       studioBackdrop.classList.add('is-open');
       renderLibraryLists();
     });
 
     document.getElementById('btn-close-studio').addEventListener('click', () => {
+      stopMeasureAudition();
       studioBackdrop.classList.remove('is-open');
     });
 
     studioBackdrop.addEventListener('click', (e) => {
-      if (e.target === studioBackdrop) studioBackdrop.classList.remove('is-open');
+      if (e.target === studioBackdrop) {
+        stopMeasureAudition();
+        studioBackdrop.classList.remove('is-open');
+      }
     });
 
     document.querySelectorAll('.studio-tab').forEach((tabBtn) => {
       tabBtn.addEventListener('click', () => switchStudioTab(tabBtn.dataset.tab));
     });
 
-    // Lazy-load PDF.js only when user uploads a PDF
-    function ensurePdfJsLoaded() {
-      return new Promise((resolve, reject) => {
-        if (window.pdfjsLib) {
-          resolve(window.pdfjsLib);
+    // ==================== JSON SCORE IMPORT & PASTE PARSER (100% OFFLINE) ====================
+    function extractScoresFromJson(data, filename = '') {
+      let candidates = [];
+      if (Array.isArray(data)) {
+        candidates = data;
+      } else if (data && Array.isArray(data.scores)) {
+        candidates = data.scores;
+      } else if (data && (Array.isArray(data.traditional) || Array.isArray(data.intuitive))) {
+        candidates = [
+          ...(Array.isArray(data.traditional) ? data.traditional.map((s) => ({ ...s, system: 'traditional' })) : []),
+          ...(Array.isArray(data.intuitive) ? data.intuitive.map((s) => ({ ...s, system: 'intuitive' })) : []),
+        ];
+      } else if (data && Array.isArray(data.measures)) {
+        candidates = [data];
+      }
+
+      return candidates
+        .filter((item) => item && Array.isArray(item.measures) && item.measures.length > 0)
+        .map((item) => {
+          const copy = { ...item };
+          if (filename && !copy._filename && !copy.fileName) copy._filename = filename;
+          return normalizeScore(copy, 'local');
+        });
+    }
+
+    function showMultiScorePicker(scores) {
+      multiScorePickerTitle.textContent = t('multiPickerTitle', scores.length);
+      multiScorePickerList.innerHTML = '';
+      scores.forEach((sc) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'score-mini-btn is-active';
+        btn.textContent = `${String(sc.order).padStart(3, '0')} · ${getScoreDisplayTitle(sc)} (${sc.measures.length} ${t('barsUnit')})`;
+        btn.addEventListener('click', () => {
+          multiScorePicker.classList.remove('is-visible');
+          openScoreInEditor(sc, true);
+          switchStudioTab('editor');
+          showToast(t('toastJsonParsed', sc.title));
+        });
+        multiScorePickerList.appendChild(btn);
+      });
+      multiScorePicker.classList.add('is-visible');
+    }
+
+    function parseAndLoadJsonText(rawText, filename = '') {
+      multiScorePicker.classList.remove('is-visible');
+      parseLogEl.classList.remove('is-visible');
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) {
+        parseLogEl.textContent = t('toastImportEmpty');
+        parseLogEl.classList.add('is-visible');
+        showToast(t('toastImportEmpty'));
+        return;
+      }
+      try {
+        const data = JSON.parse(trimmed);
+        const scores = extractScoresFromJson(data, filename);
+        if (scores.length === 0) {
+          parseLogEl.textContent = t('toastImportEmpty');
+          parseLogEl.classList.add('is-visible');
+          showToast(t('toastImportEmpty'));
           return;
         }
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-        script.onload = () => {
-          if (window.pdfjsLib) {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-              'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            resolve(window.pdfjsLib);
-          } else {
-            reject(new Error('PDF.js 加载失败'));
-          }
-        };
-        script.onerror = () => reject(new Error('无法加载 PDF 解析组件，请检查网络或直接导入 JSON'));
-        document.head.appendChild(script);
+        if (scores.length === 1) {
+          openScoreInEditor(scores[0], true);
+          switchStudioTab('editor');
+          showToast(t('toastJsonParsed', scores[0].title));
+        } else {
+          showMultiScorePicker(scores);
+        }
+      } catch (err) {
+        parseLogEl.textContent = `${t('toastImportInvalid')}\n${err.message}`;
+        parseLogEl.classList.add('is-visible');
+        showToast(t('toastImportInvalid'));
+      }
+    }
+
+    async function handleJsonFileDrop(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        jsonPasteInput.value = text;
+        parseAndLoadJsonText(text, file.name);
+      } catch (err) {
+        parseLogEl.textContent = `${t('toastImportInvalid')}\n${err.message}`;
+        parseLogEl.classList.add('is-visible');
+        showToast(t('toastImportInvalid'));
+      }
+    }
+
+    function createBlankScoreInEditor() {
+      const blank = normalizeScore({
+        id: 'local-' + Date.now(),
+        title: currentLang === 'en' ? 'New Score' : '新建曲谱',
+        titleEn: 'New Score',
+        editor: 'EZ Handpan',
+        system: activeSystem,
+        order: 30,
+        bpm: 85,
+        beatsPerMeasure: 4,
+        slotsPerMeasure: 8,
+        measures: [
+          makeMeasure(1, 8, [], 'Intro'),
+          makeMeasure(2, 8, []),
+          makeMeasure(3, 8, []),
+          makeMeasure(4, 8, []),
+        ],
+      }, 'local');
+      openScoreInEditor(blank, false);
+      switchStudioTab('editor');
+      showToast(t('toastNewBlank'));
+    }
+
+    jsonDropzone.addEventListener('click', () => jsonUploadInput.click());
+    jsonUploadInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleJsonFileDrop(e.target.files[0]);
+      jsonUploadInput.value = '';
+    });
+    jsonDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      jsonDropzone.classList.add('is-dragover');
+    });
+    jsonDropzone.addEventListener('dragleave', () => jsonDropzone.classList.remove('is-dragover'));
+    jsonDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      jsonDropzone.classList.remove('is-dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleJsonFileDrop(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('btn-json-parse-paste').addEventListener('click', () => {
+      parseAndLoadJsonText(jsonPasteInput.value);
+    });
+    document.getElementById('btn-json-format-paste').addEventListener('click', () => {
+      try {
+        const obj = JSON.parse(jsonPasteInput.value);
+        jsonPasteInput.value = JSON.stringify(obj, null, 2);
+        parseLogEl.classList.remove('is-visible');
+      } catch (err) {
+        parseLogEl.textContent = `${t('toastImportInvalid')}\n${err.message}`;
+        parseLogEl.classList.add('is-visible');
+        showToast(t('toastImportInvalid'));
+      }
+    });
+    document.getElementById('btn-json-clear-paste').addEventListener('click', () => {
+      jsonPasteInput.value = '';
+      parseLogEl.classList.remove('is-visible');
+      multiScorePicker.classList.remove('is-visible');
+    });
+    document.getElementById('btn-json-new-blank').addEventListener('click', createBlankScoreInEditor);
+
+    // Visual Editor (Insert Before / After, Duplicate, Single-Bar Play, Delete)
+    function stopMeasureAudition() {
+      measurePreviewTimers.forEach((id) => clearTimeout(id));
+      measurePreviewTimers = [];
+    }
+
+    function auditionSingleMeasure(measureObj) {
+      if (!measureObj || !sampleBank.ctx) return;
+      stopMeasureAudition();
+      scorePlayer.pause();
+      if (sampleBank.ctx.state === 'suspended') sampleBank.ctx.resume().catch(() => {});
+      const meta = syncEditorMetaToObject();
+      const bpm = (meta && meta.bpm) || 85;
+      const beats = (meta && meta.beatsPerMeasure) || 4;
+      const slots = (meta && meta.slotsPerMeasure) || 8;
+      const stepMs = (((60 / bpm) * beats) / slots) * 1000;
+
+      measureObj.steps.forEach((st, idx) => {
+        const timer = setTimeout(() => {
+          (st.R || []).forEach((nId) => strikeNote(nId, 0.22, 0.90, 'R', true));
+          (st.L || []).forEach((nId) => strikeNote(nId, 0.18, 0.86, 'L', true));
+        }, idx * stepMs);
+        measurePreviewTimers.push(timer);
       });
     }
 
-    async function parseHandpanTabPdf(file, onLog) {
-      onLog('正在按需加载矢量 PDF 解析器...');
-      const pdfjs = await ensurePdfJsLoaded();
-      const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
-
-      let title = file.name.replace(/\.pdf$/i, '').split('-')[0].trim() || '未命名手碟曲谱';
-      let editor = 'EZ Handpan';
-      let bpm = 85;
-      const allMeasures = [];
-      const inferredSlots = 6;
-
-      onLog(`已读取 PDF（共 ${pdfDoc.numPages} 页），正在解析速度、小节线与双轨坐标...`);
-
-      if (pdfDoc.numPages >= 1) {
-        const p1 = await pdfDoc.getPage(1);
-        const tc1 = await p1.getTextContent();
-        const strings1 = tc1.items.map((it) => it.str.trim()).filter(Boolean);
-        const edLine = strings1.find((s) => /edior|editor/i.test(s));
-        if (edLine) editor = edLine.replace(/edior|editor|[:：]/gi, '').trim() || editor;
-      }
-
-      const startPage = pdfDoc.numPages > 1 ? 2 : 1;
-
-      for (let pNum = startPage; pNum <= pdfDoc.numPages; pNum++) {
-        const page = await pdfDoc.getPage(pNum);
-        const viewport = page.getViewport({ scale: 1.0 });
-        const tc = await page.getTextContent();
-
-        const items = tc.items
-          .map((it) => {
-            const str = it.str.trim();
-            if (!str) return null;
-            return {
-              str,
-              x: it.transform[4],
-              y: viewport.height - it.transform[5],
-              h: Math.abs(it.transform[3]) || 10,
-            };
-          })
-          .filter(Boolean);
-
-        const bpmItem = items.find((it) => /^=\s*\d{2,3}$/.test(it.str) || /♩\s*=\s*\d{2,3}/.test(it.str));
-        if (bpmItem) {
-          const m = bpmItem.str.match(/\d{2,3}/);
-          if (m) bpm = Math.max(40, Math.min(180, parseInt(m[0], 10)));
-        }
-
-        const bodyItems = items.filter((it) => it.y > viewport.height * 0.08 && it.y < viewport.height * 0.92);
-        const noteTokens = bodyItems.filter((it) => /^[1-9D]$/.test(it.str) && it.h >= 9.5);
-        if (noteTokens.length === 0) continue;
-
-        noteTokens.sort((a, b) => a.y - b.y);
-        const systems = [];
-        for (const tok of noteTokens) {
-          const lastSys = systems[systems.length - 1];
-          if (!lastSys || Math.abs(tok.y - lastSys.avgY) > 48) {
-            systems.push({ tokens: [tok], avgY: tok.y });
-          } else {
-            lastSys.tokens.push(tok);
-            lastSys.avgY = lastSys.tokens.reduce((s, t) => s + t.y, 0) / lastSys.tokens.length;
-          }
-        }
-
-        systems.forEach((sys) => {
-          const ys = sys.tokens.map((t) => t.y);
-          const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
-          const minX = Math.min(...sys.tokens.map((t) => t.x));
-          const maxX = Math.max(...sys.tokens.map((t) => t.x));
-          const spanX = Math.max(100, maxX - minX);
-
-          const estMeasures = spanX > viewport.width * 0.55 ? 8 : Math.max(1, Math.round((spanX / (viewport.width * 0.82)) * 8));
-          const mWidth = (viewport.width * 0.86) / 8;
-          const rowStartX = Math.max(20, minX - 10);
-
-          for (let m = 0; m < estMeasures; m++) {
-            const x0 = rowStartX + m * mWidth;
-            const x1 = x0 + mWidth;
-            const mTokens = sys.tokens.filter((t) => t.x >= x0 - 6 && t.x < x1 - 6);
-            const steps = Array.from({ length: inferredSlots }, () => ({ R: [], L: [] }));
-
-            mTokens.forEach((tok) => {
-              const rel = (tok.x - x0) / mWidth;
-              const slotIdx = Math.max(0, Math.min(inferredSlots - 1, Math.floor(rel * inferredSlots)));
-              const arr = tok.y <= midY ? steps[slotIdx].R : steps[slotIdx].L;
-              if (!arr.includes(tok.str)) arr.push(tok.str);
-            });
-
-            allMeasures.push({ num: allMeasures.length + 1, section: '', steps });
-          }
-        });
-      }
-
-      if (allMeasures.length === 0) {
-        throw new Error('未检测到矢量音符文本（可能是扫描图片版 PDF）。请上传矢量导出的 PDF，或在编辑器中手动录入。');
-      }
-
-      onLog(`识别完成：共 ${allMeasures.length} 小节，速度 ${bpm} BPM。已进入校对编辑器。`);
-      return normalizeScore({
-        id: 'local-' + Date.now(),
-        title,
-        editor,
-        system: activeSystem,
-        order: 30,
-        bpm,
-        beatsPerMeasure: 3,
-        slotsPerMeasure: inferredSlots,
-        measures: allMeasures,
-      }, 'local');
-    }
-
-    async function handlePdfUpload(file) {
-      if (!file) return;
-      parseLogEl.classList.add('is-visible');
-      parseLogEl.textContent = `开始读取文件：${file.name}\n`;
-      try {
-        const parsed = await parseHandpanTabPdf(file, (line) => {
-          parseLogEl.textContent += `${line}\n`;
-        });
-        openScoreInEditor(parsed);
-        switchStudioTab('editor');
-        showToast(t('toastPdfOk'));
-      } catch (err) {
-        parseLogEl.textContent += `Error: ${err.message}\n`;
-        showToast(t('toastPdfFail'));
-      }
-    }
-
-    pdfDropzone.addEventListener('click', () => pdfFileInput.click());
-    pdfFileInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) handlePdfUpload(e.target.files[0]);
-      pdfFileInput.value = '';
-    });
-    pdfDropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      pdfDropzone.classList.add('is-dragover');
-    });
-    pdfDropzone.addEventListener('dragleave', () => pdfDropzone.classList.remove('is-dragover'));
-    pdfDropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      pdfDropzone.classList.remove('is-dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files[0]) handlePdfUpload(e.dataTransfer.files[0]);
-    });
-
-    // Visual Editor
     function openScoreInEditor(score, asCopy = false) {
       editingScore = deepClone(score);
       if (asCopy || editingScore.source !== 'local') {
@@ -4471,31 +4694,52 @@
         editingScore.source = 'local';
       }
       document.getElementById('ed-title').value = editingScore.title || '';
+      document.getElementById('ed-title-en').value = editingScore.titleEn || editingScore.title || '';
       document.getElementById('ed-author').value = editingScore.editor || '';
       document.getElementById('ed-system').value = editingScore.system || 'traditional';
       document.getElementById('ed-order').value = editingScore.order || 30;
       document.getElementById('ed-bpm').value = editingScore.bpm || 85;
-      document.getElementById('ed-slots').value = editingScore.slotsPerMeasure || 6;
+      document.getElementById('ed-beats').value = editingScore.beatsPerMeasure || 4;
+      document.getElementById('ed-slots').value = editingScore.slotsPerMeasure || 8;
       renderEditorMeasures();
     }
 
     function syncEditorMetaToObject() {
       if (!editingScore) return null;
       editingScore.title = document.getElementById('ed-title').value.trim() || '未命名曲谱';
+      editingScore.titleZh = editingScore.title;
+      editingScore.titleEn = document.getElementById('ed-title-en').value.trim() || editingScore.title;
       editingScore.editor = document.getElementById('ed-author').value.trim() || 'EZ Handpan';
       editingScore.system = document.getElementById('ed-system').value === 'intuitive' ? 'intuitive' : 'traditional';
       editingScore.order = Math.max(1, Math.min(999, parseInt(document.getElementById('ed-order').value, 10) || 30));
       editingScore.bpm = Math.max(35, Math.min(180, parseInt(document.getElementById('ed-bpm').value, 10) || 85));
-      editingScore.slotsPerMeasure = Math.max(4, Math.min(16, parseInt(document.getElementById('ed-slots').value, 10) || 6));
-      editingScore.beatsPerMeasure = editingScore.slotsPerMeasure === 6 ? 3 : 4;
+      editingScore.beatsPerMeasure = Math.max(2, Math.min(12, parseInt(document.getElementById('ed-beats').value, 10) || 4));
+      const newSlots = Math.max(4, Math.min(16, parseInt(document.getElementById('ed-slots').value, 10) || 8));
+      if (newSlots !== editingScore.slotsPerMeasure) {
+        editingScore.slotsPerMeasure = newSlots;
+        editingScore.measures.forEach((m) => {
+          while (m.steps.length < newSlots) m.steps.push({ R: [], L: [] });
+          if (m.steps.length > newSlots) m.steps.length = newSlots;
+        });
+      }
       return editingScore;
+    }
+
+    document.getElementById('ed-slots').addEventListener('change', () => {
+      syncEditorMetaToObject();
+      renderEditorMeasures();
+    });
+
+    function renumberEditingMeasures() {
+      if (!editingScore) return;
+      editingScore.measures.forEach((mm, idx) => { mm.num = idx + 1; });
     }
 
     function renderEditorMeasures() {
       const container = document.getElementById('editor-measures');
       container.innerHTML = '';
       if (!editingScore) return;
-      const slots = editingScore.slotsPerMeasure || 6;
+      const slots = editingScore.slotsPerMeasure || 8;
 
       editingScore.measures.forEach((m, mIdx) => {
         const card = document.createElement('div');
@@ -4503,7 +4747,11 @@
 
         const top = document.createElement('div');
         top.className = 'ed-measure-top';
-        top.innerHTML = `<span>${t('edBarLabel', m.num)}</span>`;
+
+        const headLeft = document.createElement('div');
+        headLeft.className = 'ed-measure-head-left';
+        const numSpan = document.createElement('span');
+        numSpan.textContent = t('edBarLabel', m.num);
 
         const secInput = document.createElement('input');
         secInput.className = 'ed-sec-input';
@@ -4511,19 +4759,75 @@
         secInput.value = m.section || '';
         secInput.addEventListener('input', () => { m.section = secInput.value.trim(); });
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'score-mini-btn';
-        delBtn.style.padding = '2px 7px';
-        delBtn.textContent = '×';
-        delBtn.addEventListener('click', () => {
-          editingScore.measures.splice(mIdx, 1);
-          editingScore.measures.forEach((mm, idx) => { mm.num = idx + 1; });
+        headLeft.appendChild(numSpan);
+        headLeft.appendChild(secInput);
+
+        const acts = document.createElement('div');
+        acts.className = 'ed-measure-actions';
+
+        const btnBefore = document.createElement('button');
+        btnBefore.type = 'button';
+        btnBefore.className = 'ed-act-btn';
+        btnBefore.textContent = t('edInsertBefore');
+        btnBefore.addEventListener('click', () => {
+          syncEditorMetaToObject();
+          editingScore.measures.splice(mIdx, 0, makeMeasure(mIdx + 1, editingScore.slotsPerMeasure, []));
+          renumberEditingMeasures();
           renderEditorMeasures();
         });
 
-        top.appendChild(secInput);
-        top.appendChild(delBtn);
+        const btnAfter = document.createElement('button');
+        btnAfter.type = 'button';
+        btnAfter.className = 'ed-act-btn';
+        btnAfter.textContent = t('edInsertAfter');
+        btnAfter.addEventListener('click', () => {
+          syncEditorMetaToObject();
+          editingScore.measures.splice(mIdx + 1, 0, makeMeasure(mIdx + 2, editingScore.slotsPerMeasure, []));
+          renumberEditingMeasures();
+          renderEditorMeasures();
+        });
+
+        const btnDup = document.createElement('button');
+        btnDup.type = 'button';
+        btnDup.className = 'ed-act-btn';
+        btnDup.textContent = t('edDup');
+        btnDup.addEventListener('click', () => {
+          syncEditorMetaToObject();
+          const cloned = deepClone(m);
+          cloned.section = '';
+          editingScore.measures.splice(mIdx + 1, 0, cloned);
+          renumberEditingMeasures();
+          renderEditorMeasures();
+        });
+
+        const btnPlayBar = document.createElement('button');
+        btnPlayBar.type = 'button';
+        btnPlayBar.className = 'ed-act-btn';
+        btnPlayBar.textContent = '▶';
+        btnPlayBar.addEventListener('click', () => auditionSingleMeasure(m));
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'ed-act-btn is-danger';
+        btnDel.textContent = t('edDel');
+        btnDel.addEventListener('click', () => {
+          if (editingScore.measures.length <= 1) {
+            showToast(t('edMinMeasureWarn'));
+            return;
+          }
+          editingScore.measures.splice(mIdx, 1);
+          renumberEditingMeasures();
+          renderEditorMeasures();
+        });
+
+        acts.appendChild(btnBefore);
+        acts.appendChild(btnAfter);
+        acts.appendChild(btnDup);
+        acts.appendChild(btnPlayBar);
+        acts.appendChild(btnDel);
+
+        top.appendChild(headLeft);
+        top.appendChild(acts);
         card.appendChild(top);
 
         ['R', 'L'].forEach((hand) => {
@@ -4558,9 +4862,12 @@
       renderEditorMeasures();
     });
 
+    document.getElementById('btn-ed-new-blank').addEventListener('click', createBlankScoreInEditor);
+
     document.getElementById('btn-ed-preview').addEventListener('click', () => {
       const obj = syncEditorMetaToObject();
       if (!obj || !obj.measures.length) return;
+      stopMeasureAudition();
       scorePlayer.loadScore(normalizeScore(obj, 'local'));
       scorePlayer.setMode('listen');
       scorePlayer.play();
@@ -4586,6 +4893,7 @@
       const exportPayload = {
         id: `${obj.system}-${orderPrefix}-${safeTitle.toLowerCase()}`,
         title: obj.title,
+        titleEn: obj.titleEn || obj.title,
         editor: obj.editor,
         system: obj.system,
         order: obj.order,
@@ -4646,7 +4954,7 @@
         const btnCopy = document.createElement('button');
         btnCopy.type = 'button';
         btnCopy.className = 'score-mini-btn';
-        btnCopy.textContent = t('libCopyEdit');
+        btnCopy.textContent = t('libEdit');
         btnCopy.addEventListener('click', () => {
           openScoreInEditor(sc, true);
           switchStudioTab('editor');
@@ -4742,20 +5050,15 @@
       try {
         const text = await file.text();
         const data = JSON.parse(text);
-        const arr = Array.isArray(data) ? data : (Array.isArray(data.scores) ? data.scores : [data]);
+        const extracted = extractScoresFromJson(data, file.name);
         let lastSaved = null;
-        let count = 0;
-        arr.forEach((sc) => {
-          if (sc && Array.isArray(sc.measures)) {
-            if (!sc._filename) sc._filename = file.name;
-            lastSaved = scoreLibrary.upsertLocal(sc);
-            count++;
-          }
+        extracted.forEach((sc) => {
+          lastSaved = scoreLibrary.upsertLocal(sc);
         });
-        if (count > 0 && lastSaved) {
-          setActiveSystem(lastSaved.system, lastSaved.id);
+        if (extracted.length > 0 && lastSaved) {
+          setActiveSystem(lastSaved.system, lastSaved.id, true);
           renderLibraryLists();
-          showToast(t('toastImportOk', count));
+          showToast(t('toastImportOk', extracted.length));
         } else {
           showToast(t('toastImportEmpty'));
         }
@@ -4834,7 +5137,6 @@
       document.getElementById('summary-lbl-pure').textContent = t('summaryPure');
       document.getElementById('summary-lbl-flow').textContent = t('summaryFlow');
       document.getElementById('summary-lbl-combo').textContent = t('summaryMaxCombo');
-      document.getElementById('summary-lbl-miss').textContent = t('summaryMiss');
       document.getElementById('btn-summary-replay').textContent = t('summaryReplay');
       document.getElementById('btn-summary-close').textContent = t('summaryClose');
 
@@ -4843,17 +5145,25 @@
       document.getElementById('tab-btn-upload').textContent = t('tabUpload');
       document.getElementById('tab-btn-editor').textContent = t('tabEditor');
       document.getElementById('tab-btn-library').textContent = t('tabLibrary');
-      document.getElementById('pdf-drop-title').textContent = t('pdfDropTitle');
-      document.getElementById('pdf-drop-desc').innerHTML = t('pdfDropDesc');
+      document.getElementById('json-drop-title').textContent = t('jsonDropTitle');
+      document.getElementById('json-drop-desc').innerHTML = t('jsonDropDesc');
+      document.getElementById('lbl-json-paste').textContent = t('lblJsonPaste');
+      document.getElementById('btn-json-parse-paste').textContent = t('btnParsePaste');
+      document.getElementById('btn-json-format-paste').textContent = t('btnFormatPaste');
+      document.getElementById('btn-json-clear-paste').textContent = t('btnClearPaste');
+      document.getElementById('btn-json-new-blank').textContent = t('btnNewBlank');
       document.getElementById('lbl-ed-title').textContent = t('edTitle');
+      document.getElementById('lbl-ed-title-en').textContent = t('edTitleEn');
       document.getElementById('lbl-ed-author').textContent = t('edAuthor');
       document.getElementById('lbl-ed-system').textContent = t('edSystem');
       document.getElementById('opt-ed-trad').textContent = t('sysTraditional');
       document.getElementById('opt-ed-intuit').textContent = t('sysIntuitive');
       document.getElementById('lbl-ed-order').textContent = t('edOrder');
       document.getElementById('lbl-ed-bpm').textContent = t('edBpm');
+      document.getElementById('lbl-ed-beats').textContent = t('edBeats');
       document.getElementById('lbl-ed-slots').textContent = t('edSlots');
       document.getElementById('btn-ed-add-measure').textContent = t('edAddMeasure');
+      document.getElementById('btn-ed-new-blank').textContent = t('edNewBlank');
       document.getElementById('btn-ed-preview').textContent = t('edPreview');
       document.getElementById('btn-ed-save-local').textContent = t('edSaveLocal');
       document.getElementById('btn-ed-download-json').textContent = t('edDownloadJson');
@@ -4864,7 +5174,7 @@
 
       if (isPreloadComplete) {
         const curId = scorePlayer.score ? scorePlayer.score.id : null;
-        refreshScoreDropdown(curId);
+        refreshScoreDropdown(curId, true);
         renderLibraryLists();
         if (editingScore) renderEditorMeasures();
       }
@@ -4922,7 +5232,7 @@
         }
 
         isPreloadComplete = true;
-        setActiveSystem('traditional');
+        setActiveSystem('traditional', null, true);
         updatePreloadProgress(100, t('preloadReady', sr));
         btnEnterApp.disabled = false;
         btnEnterApp.textContent = t('preloadEnter');
